@@ -79,6 +79,7 @@ const Ask = () => {
     const question = text.trim()
     if (!question || isThinking) return
     // The buttons that open this screen are off without a key, but the key may have been removed since
+    //basically when AI model is giving ans, key is removed
     if (!research.allowed) return showToast(research.reason)
     const turn = ++turnCount.current
     const answerId = `answer-${turn}`
@@ -149,15 +150,18 @@ const Ask = () => {
       <Stack.Screen options={{ presentation: 'modal' }} />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <View className="modal-header">
+          {/*Ask NextStep Title*/}
           <View className="flex-1">
             <Text className="modal-title" accessibilityRole="header">Ask NextStep</Text>
             {scoped && <Text className="auth-helper" numberOfLines={1}>About {scoped.title} · {scoped.organization}</Text>}
           </View>
+          {/*Show New Chat button*/}
           {messages.length > 0 && !isThinking && (
             <Pressable className="reminder-chip mr-2" onPress={newChat} accessibilityRole="button">
               <Text className="reminder-chip-text">New chat</Text>
             </Pressable>
           )}
+          {/*Close button*/}
           <Pressable className="modal-close" onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close">
             <Text className="modal-close-text">✕</Text>
           </Pressable>
@@ -170,13 +174,16 @@ const Ask = () => {
           contentContainerClassName="grow gap-3 px-5 py-4"
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          // Show initial text and some buttons when message list empty
           ListEmptyComponent={
             <View className="gap-3">
               <Text className="auth-helper">
+                {/*if serach is allowed show innital text otherwise show reaseon:AiAccess*/}
                 {research.allowed
                   ? "Ask what's due, save notes, set notifications and alarms, add applications, or research interview questions, professors and admissions on the web. Every answer lists its sources."
                   : research.reason}
               </Text>
+              {/*Show some button based on open from application or from home button*/}
               <View className="reminder-row">
                 {SUGGESTIONS[scoped ? 'scoped' : 'all'].map((suggestion) => (
                   <Pressable

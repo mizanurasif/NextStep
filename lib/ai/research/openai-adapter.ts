@@ -25,7 +25,21 @@ const citedPages = (response: OpenAI.Responses.Response): WebSource[] => {
     }
     return pages;
 };
+/*
+Unlike Claude, OpenAI has no single "stop reason" field, so it's worked out in this order:
 
+┌───────────────────────────────────────────────────────────────────────────────────────┬──────────────┐
+│                                         Check                                         │    Result    │
+├───────────────────────────────────────────────────────────────────────────────────────┼──────────────┤
+│ The output contains a refusal part, or the response was blocked by the content filter │ "refused"    │
+├───────────────────────────────────────────────────────────────────────────────────────┼──────────────┤
+│ status === "incomplete" (for any other reason, e.g. it hit the token limit)           │ "cut_off"    │
+├───────────────────────────────────────────────────────────────────────────────────────┼──────────────┤
+│ There are function calls                                                              │ "tool_calls" │
+├───────────────────────────────────────────────────────────────────────────────────────┼──────────────┤
+│ Otherwise                                                                             │ "done"       │
+└───────────────────────────────────────────────────────────────────────────────────────┴──────────────┘
+*/
 const stopReason = (response: OpenAI.Responses.Response, toolCalls: ToolCall[]): TurnStop => {
     const refused = response.output.some((item) => item.type === "message" && item.content.some((part) => part.type === "refusal"));
     if (refused || response.incomplete_details?.reason === "content_filter") return "refused";
@@ -47,9 +61,9 @@ export const openaiAdapter: ModelAdapter = {
         const client = await openaiClient(apiKey);
         const requestTools: OpenAI.Responses.Tool[] = [
             // Run by OpenAI within the call; nothing for us to execute
-            { type: "web_search", search_context_size: "medium" },
+            { type: "web_search", search_context_size: "medium" }, // 1.server tool 
             // Run by us: the call ends with "function_call" items, and their outputs go in the next call
-            ...tools.map((tool) => ({ type: "function" as const, ...tool, strict: true })),
+            ...tools.map((tool) => ({ type: "function" as const, ...tool, strict: true })), //2. my 8 tools
         ];
 
         // The id of the last response, which the next call continues from
@@ -59,6 +73,7 @@ export const openaiAdapter: ModelAdapter = {
         return {
             turn: async (toolOutputs, on) => {
                 // The first call carries the earlier exchanges and the question; later ones only tool outputs
+                //Step 1: build the input
                 const input: OpenAI.Responses.ResponseInput = isFirstTurn
                     ? [
                           ...history.flatMap(({ question: asked, answer }) => [
@@ -73,7 +88,7 @@ export const openaiAdapter: ModelAdapter = {
                           output: output.isError ? `Error: ${output.content}` : output.content,
                       }));
                 isFirstTurn = false;
-
+                //Step 2: make the streaming request
                 const stream = client.responses.stream({
                     model: PROVIDERS.openai.model,
                     // Sent every time; it isn't carried over from the previous response
@@ -86,7 +101,7 @@ export const openaiAdapter: ModelAdapter = {
                     // previous_response_id only works with stored responses
                     store: true,
                 });
-
+                //Step 3: stream events to the screen
                 stream.on("response.output_text.delta", (event) => on.text(event.delta));
                 stream.on("response.web_search_call.searching", () => on.status("Searching the web…"));
                 stream.on("response.output_item.done", ({ item }) => {
@@ -99,7 +114,7 @@ export const openaiAdapter: ModelAdapter = {
                         on.status(`Reading: ${item.action.url}`);
                     }
                 });
-
+                //Step 4: convert the result
                 const response = await stream.finalResponse();
                 previousResponseId = response.id;
 

@@ -14,6 +14,9 @@ import { claudeAdapter } from "@/lib/ai/research/claude-adapter";
 // This file is the whole agent: the loop, the stop rules, the sources and the chat memory. The AI
 // itself sits behind a "model turn" seam (model-turn.ts), with one small adapter per provider.
 
+
+// ────────── Part:  Types │ What goes in and what comes out ────────────────────────────────────────────
+
 // A web page the answer cites, or a saved application the agent read. Shown as chips under the answer
 export type ResearchSource = { type: "web"; url: string; title: string } | { type: "application"; id: string; title: string };
 
@@ -23,6 +26,7 @@ export type ResearchEvent =
     | { type: "status"; text: string }
     // The next piece of the answer
     | { type: "text"; delta: string }
+    // // the chips, sent once at the end
     | { type: "sources"; sources: ResearchSource[] };
 
 export type ResearchQuestion = {
@@ -38,26 +42,26 @@ export type ResearchQuestion = {
     application?: Application;
 };
 
-// One chat. It remembers its earlier questions and answers; start a new chat for a fresh start
+// return type of createResearchChat  and use this veriable to call ask
 export type ResearchChat = {
     // Answers one question, streaming it through onEvent. Throws an Error whose message is meant for
     // the user; a question that fails isn't remembered, so asking again starts clean
     ask: (request: ResearchQuestion, onEvent: (event: ResearchEvent) => void) => Promise<void>;
 };
 
-// ── Limits and messages ───────────────────────────────────────────────────────────────────────────
+// ── Part: Limits and messages: │ Caps, error texts, the provider list, the status labels ───────────────────────────────────────────────────────────────────────────
 
 // Model calls per question: tool rounds, plus continuing a long web search that paused
 const MAX_ROUNDS = 10;
 // Web searches per model call; keeps the cost and the wait predictable
 const MAX_WEB_SEARCHES = 8;
-// Earlier exchanges sent with each question. Older ones are forgotten, which keeps a long chat's
-// cost flat (every remembered exchange is sent, and billed, again with each question)
+// the whole history is sent, and billed, again with every question. Without a cap, question 50 would cost much more than question 1. With it, the cost stays flat.
+//TODO: why billing information is send?
 const MAX_REMEMBERED = 10;
 
-const STOPPED_EARLY = "I stopped before finishing. Ask me to continue, or try a narrower question.";
-const REFUSED = "This question couldn't be answered. Try asking it another way";
-const TOO_LONG = "The answer got too long. Try a narrower question";
+const STOPPED_EARLY = "I stopped before finishing. Ask me to continue, or try a narrower question.";// the agent used all 10 rounds.
+const REFUSED = "This question couldn't be answered. Try asking it another way";// the AI's safety check declined.
+const TOO_LONG = "The answer got too long. Try a narrower question";// the AI hit its output limit.
 
 const ADAPTERS: Record<AiProvider, ModelAdapter> = { openai: openaiAdapter, claude: claudeAdapter };
 
@@ -72,7 +76,7 @@ const TOOL_STATUS: Record<string, string> = {
     add_alarm: "Setting an alarm…",
 };
 
-// ── The answer text ───────────────────────────────────────────────────────────────────────────────
+// ───────────────────────────── answerWriter │ Builds the answer text as it streams ────────────────────────────────────────────────────
 
 // Streams the answer and keeps a copy for the chat memory. Text from different model calls is shown
 // as one answer, so the parts are kept apart with a blank line
@@ -113,12 +117,15 @@ const runAgentLoop = async (
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
         writer.newRound();
+        //1. call the model
         const turn = await session.turn(toolOutputs, {
             text: writer.write,
             status: (text) => onEvent({ type: "status", text }),
         });
+         // 2. collect citations
         for (const { url, title } of turn.webSources) webSources.set(url, title);
 
+         // 3.  decide what's next
         // The stop rules. A thrown error isn't remembered, so the user can just ask again
         switch (turn.stop) {
             case "refused":
@@ -136,13 +143,13 @@ const runAgentLoop = async (
                 break;
         }
     }
-
+    // 4. out of rounds
     // Out of rounds: what was written so far is kept, so the user can say "continue"
     writer.note(STOPPED_EARLY);
     return { answer: writer.text(), webSources };
 };
 
-// ── The chat ──────────────────────────────────────────────────────────────────────────────────────
+// ─────────────────createResearchChat  │ One chat: its memory, the tools, and each question from start to finish───────────────────────────────────────────────────────────────────────
 
 // `adapters` is only passed in tests, to answer with a scripted fake instead of a real AI
 export const createResearchChat = (adapters: Record<AiProvider, ModelAdapter> = ADAPTERS): ResearchChat => {
@@ -150,6 +157,7 @@ export const createResearchChat = (adapters: Record<AiProvider, ModelAdapter> = 
     const memory: Exchange[] = [];
 
     return {
+        //ask: (request: ResearchQuestion, onEvent: (event: ResearchEvent) => void) => Promise<void>;
         ask: async ({ question, aiKey, applications, writes, application }, onEvent) => {
             // The applications the agent read, created or changed, shown as sources under the answer
             const read = new Map<string, string>();
@@ -162,10 +170,11 @@ export const createResearchChat = (adapters: Record<AiProvider, ModelAdapter> = 
             const context = opened
                 ? `\n\nThe user opened this chat from one of their saved applications:\n<application>\n${applicationDetails(opened)}\n</application>`
                 : "";
-            // The phone's date, time and time zone, so "tomorrow at 9 PM" can become an exact time
+            // The model has no clock. Giving it the phone's time and time zone lets it turn "tomorrow at 9 PM" into 2026-12-02T21:00:00+06:00 for add_notification.
             const now = dayjs();
             const fullQuestion = `Now: ${now.format("YYYY-MM-DD HH:mm")} (UTC${now.format("Z")}).${context}\n\n${question.trim()}`;
-
+            
+            // the bridge between the loop and the tools
             const runTool = ({ id, name, input }: ToolCall): ToolOutput => {
                 onEvent({ type: "status", text: TOOL_STATUS[name] ?? "Working…" });
                 const result = tools.run(name, input);
@@ -179,8 +188,8 @@ export const createResearchChat = (adapters: Record<AiProvider, ModelAdapter> = 
                     apiKey: aiKey.apiKey,
                     system: INSTRUCTIONS,
                     tools: APPLICATION_TOOLS,
-                    maxWebSearches: MAX_WEB_SEARCHES,
-                    history: memory.slice(-MAX_REMEMBERED),
+                    maxWebSearches: MAX_WEB_SEARCHES, 
+                    history: memory.slice(-MAX_REMEMBERED), // last 10 exchanges only
                     question: fullQuestion,
                 });
                 const { answer, webSources } = await runAgentLoop(session, runTool, onEvent);

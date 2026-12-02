@@ -5,7 +5,7 @@
 @import "nativewind/theme";
 
 @theme {
-    --color-background: #fff9e3;
+    --color-background: #f4f5f2;
     --color-foreground: #081126;
     --color-card: #fff8e7;
     --color-muted: #f6eecf;
@@ -90,10 +90,6 @@
 
     .home-icon-button {
         @apply size-10 items-center justify-center rounded-full border border-hairline bg-white;
-    }
-
-    .home-icon-button-primary {
-        @apply size-11 items-center justify-center rounded-full bg-primary;
     }
 
     .attention-card {
@@ -246,48 +242,61 @@
         @apply text-[12px] font-sans text-ink-muted;
     }
 
-    .apps-header {
-        @apply flex-row items-center justify-between;
+    .page-title {
+        @apply mx-5 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
     .apps-title {
         @apply text-3xl font-sans-extrabold text-primary;
     }
 
-    .apps-subtitle {
-        @apply text-sm font-sans-semibold text-muted-foreground;
-    }
-
     .search-box {
-        @apply mt-4 h-13 flex-row items-center gap-2.5 rounded-2xl border border-border bg-card px-4;
+        @apply mx-5 mt-6 h-[46px] flex-row items-center gap-[10px] rounded-[14px] border border-hairline bg-white px-[14px];
     }
 
     .search-input {
-        @apply flex-1 text-base font-sans-medium text-primary;
+        @apply h-full flex-1 p-0 text-[15px] font-sans text-ink;
     }
 
+    /* grow-0 and shrink-0 keep the row at the height of its buttons next to the long list */
     .filter-row {
-        @apply mt-3.5 flex-row gap-2;
+        @apply mt-[14px] shrink-0 grow-0;
     }
 
     .filter-chip {
-        @apply h-10 justify-center rounded-full border border-black/15 px-3.5;
+        @apply h-[35px] justify-center rounded-full border border-hairline bg-white px-3;
     }
 
     .filter-chip-active {
-        @apply border-primary bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .filter-chip-text {
-        @apply text-sm font-sans-bold text-primary;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .filter-chip-text-active {
-        @apply text-background;
+        @apply font-sans-medium text-on-ink;
+    }
+
+    .filter-chip-count {
+        @apply text-ink-muted/60;
+    }
+
+    .filter-chip-count-active {
+        @apply text-on-ink/60;
+    }
+
+    .app-group {
+        @apply flex-row justify-between px-[2px] pb-[9px] pt-5;
+    }
+
+    .app-group-text {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-ink-muted;
     }
 
     .app-card {
-        @apply flex-row gap-3 rounded-2xl border border-border bg-card p-3.5;
+        @apply flex-row items-center gap-3 rounded-[20px] border border-hairline bg-white px-[15px] py-[14px];
     }
 
     .app-card-icon {
@@ -295,39 +304,39 @@
     }
 
     .app-card-body {
-        @apply min-w-0 flex-1 gap-0.5;
+        @apply min-w-0 flex-1;
     }
 
     .app-card-title {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply text-[15px] font-sans-semibold text-ink;
     }
 
     .app-card-org {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply mt-[2px] text-[13px] font-sans text-ink-muted;
     }
 
-    .app-card-footer {
-        @apply mt-2 flex-row items-center justify-between;
+    .app-card-steps {
+        @apply mt-[7px] flex-row gap-1;
     }
 
-    .stage-pill {
-        @apply rounded-full px-2.5 py-1;
+    .app-card-step {
+        @apply h-1 w-4 rounded-full bg-hairline;
     }
 
-    .stage-pill-text {
-        @apply text-xs font-sans-bold;
+    .app-card-side {
+        @apply items-end gap-[3px];
+    }
+
+    .app-card-stage {
+        @apply text-[13.5px] font-sans-medium text-ink;
     }
 
     .app-card-date {
-        @apply flex-row items-center gap-1;
+        @apply text-[12px] font-sans text-ink-muted;
     }
 
-    .app-card-date-text {
-        @apply text-xs font-sans-bold text-muted-foreground;
-    }
-
-    .app-card-date-urgent {
-        @apply text-urgent;
+    .app-card-date-missed {
+        @apply text-destructive;
     }
 
     .detail-topbar {

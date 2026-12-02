@@ -2,7 +2,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import type { ImageSourcePropType } from "react-native";
 import { icons } from "@/constants/icons";
 import { colors } from "@/constants/theme";
-import { getStatus, type StatusEvent } from "@/lib/status";
+import { getStatus, type Phase, type StatusEvent } from "@/lib/status";
 
 // `color` is the strong version, for the small dots and bars on Home and the calendar
 export const TYPE_META: Record<ApplicationType, { label: string; chipClass: string; color: string; icon: ImageSourcePropType }> = {
@@ -11,31 +11,21 @@ export const TYPE_META: Record<ApplicationType, { label: string; chipClass: stri
     professor: { label: "Professor", chipClass: "bg-professor", color: colors.professorStrong, icon: icons.mail },
 };
 
-type StageTone = "muted" | "dark" | "accent" | "positive";
-
-// accent = needs your attention, dark = sent and in progress, positive = good outcome
-export const STAGE_META: Record<ApplicationStage, { label: string; tone: StageTone }> = {
-    saved: { label: "Saved", tone: "muted" },
-    applied: { label: "Applied", tone: "dark" },
-    interview: { label: "Interview", tone: "accent" },
-    offer: { label: "Offer", tone: "positive" },
-    rejected: { label: "Rejected", tone: "muted" },
-    preparing: { label: "Preparing", tone: "muted" },
-    submitted: { label: "Submitted", tone: "dark" },
-    under_review: { label: "Under review", tone: "dark" },
-    admitted: { label: "Admitted", tone: "positive" },
-    draft: { label: "Draft", tone: "muted" },
-    sent: { label: "Waiting", tone: "dark" },
-    follow_up_due: { label: "Follow up due", tone: "accent" },
-    replied: { label: "Replied", tone: "positive" },
-    declined: { label: "Declined", tone: "muted" },
-};
-
-export const STAGE_TONE_CLASSES: Record<StageTone, { pill: string; text: string }> = {
-    muted: { pill: "bg-muted", text: "text-primary" },
-    dark: { pill: "bg-primary", text: "text-background" },
-    accent: { pill: "bg-accent", text: "text-primary" },
-    positive: { pill: "bg-professor", text: "text-primary" },
+export const STAGE_META: Record<ApplicationStage, { label: string }> = {
+    saved: { label: "Saved" },
+    applied: { label: "Applied" },
+    interview: { label: "Interview" },
+    offer: { label: "Offer" },
+    rejected: { label: "Rejected" },
+    preparing: { label: "Preparing" },
+    submitted: { label: "Submitted" },
+    under_review: { label: "Under review" },
+    admitted: { label: "Admitted" },
+    draft: { label: "Draft" },
+    sent: { label: "Waiting" },
+    follow_up_due: { label: "Follow up due" },
+    replied: { label: "Replied" },
+    declined: { label: "Declined" },
 };
 
 // Stage order and the follow-up delay belong to stage changes; re-exported so existing imports keep working
@@ -45,11 +35,11 @@ export { FOLLOW_UP_DAYS, STAGES_BY_TYPE } from "@/lib/stage-transition";
 
 export type ApplicationFilter = "all" | ApplicationType;
 
-export const APPLICATION_FILTERS: { key: ApplicationFilter; label: string; chipClass: string }[] = [
-    { key: "all", label: "All", chipClass: "bg-card" },
-    { key: "job", label: "Jobs", chipClass: "bg-job" },
-    { key: "university", label: "University", chipClass: "bg-university" },
-    { key: "professor", label: "Prof", chipClass: "bg-professor" },
+export const APPLICATION_FILTERS: { key: ApplicationFilter; label: string }[] = [
+    { key: "all", label: "All" },
+    { key: "job", label: "Jobs" },
+    { key: "university", label: "Universities" },
+    { key: "professor", label: "Professors" },
 ];
 
 // What each stage means (to do, waiting, closed…), which date matters, the stepper and the
@@ -108,36 +98,40 @@ export const formatDaysAgo = (date: string, now: Dayjs) => {
     return `${days} days ago`;
 };
 
-// The date line on a list card, in words: "Interview Nov 25", "Applied Nov 15",
-// "Follow up", "Missed Nov 20", "Nov 20"… `urgent` paints it red.
-// Which date it is comes from the status; this only words it
-export const getCardDate = (application: Application, now: Dayjs): { label: string; urgent: boolean } | null => {
+// The date on a list card, shown right under the stage: "Nov 15" under Applied, "Follow up Nov 27"
+// under Waiting, "Missed Nov 20" under Saved… A word the stage already says is left out.
+// `missed` paints it red: the date passed before you did it. Which date it is comes from the status; this only words it
+export const getCardDate = (application: Application, now: Dayjs): { label: string; missed: boolean } | null => {
     const key = getStatus(application, now).keyDate;
     if (!key) return null;
 
+    const stageLabel = STAGE_META[application.stage].label;
     const day = (date: string) => dayjs(date).format("MMM D");
-    const isWithinWeek = (date: string) => dayjs(date).startOf("day").diff(now.startOf("day"), "day") <= 7;
+    const withWord = (word: string, date: string) => (word === stageLabel ? day(date) : `${word} ${day(date)}`);
+    const isPast = (date: string) => !dayjs(date).isAfter(now);
 
     switch (key.kind) {
         case "interview":
-            return { label: `Interview ${day(key.date)}`, urgent: dayjs(key.date).isAfter(now) && isWithinWeek(key.date) };
+            return { label: withWord("Interview", key.date), missed: false };
         case "applied":
-            return { label: `Applied ${day(key.date)}`, urgent: false };
+            return { label: withWord("Applied", key.date), missed: false };
         case "submitted":
-            return { label: `Submitted ${day(key.date)}`, urgent: false };
+            return { label: withWord("Submitted", key.date), missed: false };
         case "replied":
-            return { label: key.date ? `Replied ${day(key.date)}` : "Replied", urgent: false };
+            return key.date ? { label: withWord("Replied", key.date), missed: false } : null;
         case "follow_up":
-            if (key.due) return { label: "Follow up", urgent: true };
-            return key.date ? { label: `Follow up ${day(key.date)}`, urgent: false } : null;
+            // The "Follow up due" stage already says it, so only its date is left to show
+            if (application.stage === "follow_up_due") return key.date ? { label: day(key.date), missed: isPast(key.date) } : null;
+            if (key.due) return { label: "Follow up", missed: true };
+            return key.date ? { label: `Follow up ${day(key.date)}`, missed: false } : null;
         case "outcome":
-            // The stage pill already says it
+            // The stage already says it
             return null;
         case "deadline":
             // A deadline that no longer matters (already applied…) isn't worth a line
             if (!key.live) return null;
-            if (!dayjs(key.date).isAfter(now)) return { label: `Missed ${day(key.date)}`, urgent: false };
-            return { label: day(key.date), urgent: isWithinWeek(key.date) };
+            if (isPast(key.date)) return { label: `Missed ${day(key.date)}`, missed: true };
+            return { label: day(key.date), missed: false };
     }
 };
 
@@ -164,6 +158,23 @@ export const sortApplications = (applications: Application[], now: Dayjs) => {
     });
 };
 
+// The groups on the Applications screen, by whose turn it is. `satisfies` makes a new phase without a group a type error
+const GROUP_OF_PHASE = {
+    to_do: "In progress", // not sent yet
+    decide: "In progress", // got an offer, answer it
+    waiting: "Waiting to hear",
+    closed: "Finished",
+} satisfies Record<Phase, string>;
+
+const GROUP_TITLES = ["In progress", "Waiting to hear", "Finished"];
+
+// Splits the list into its groups, keeping the order it's in. Groups with nothing in them are left out
+export const groupApplications = (applications: Application[], now: Dayjs) =>
+    GROUP_TITLES.map((title) => ({
+        title,
+        data: applications.filter((a) => GROUP_OF_PHASE[getStatus(a, now).phase] === title),
+    })).filter((group) => group.data.length > 0);
+
 // Matches the query against the name, organization, place, research area and stage
 export const matchesSearch = (application: Application, query: string) => {
     const q = query.trim().toLowerCase();
@@ -182,16 +193,6 @@ export const findApplication = (applications: Application[], id: string) => appl
 // Professors whose email is about this university application
 export const getLinkedProfessors = (applications: Application[], universityId: string) =>
     applications.filter((a): a is ProfessorApplication => a.type === "professor" && a.linkedApplicationId === universityId);
-
-export const getWeekSummary = (applications: Application[], now: Dayjs) => {
-    const weekEnd = now.add(7, "day");
-    const isThisWeek = (date: string | null) => !!date && dayjs(date).isAfter(now) && dayjs(date).isBefore(weekEnd);
-
-    return {
-        dueThisWeek: applications.filter((a) => isThisWeek(getStatus(a, now).liveDeadline)).length,
-        total: applications.length,
-    };
-};
 
 // "Machine Learning Lab · University of Alberta" → "Machine Learning Lab"
 const shortOrg = (application: Application) => application.organization.split("·")[0].trim();

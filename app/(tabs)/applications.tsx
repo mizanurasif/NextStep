@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlatList, Image, Pressable, Text, TextInput, View } from 'react-native'
+import { Image, Pressable, ScrollView, SectionList, Text, TextInput, View } from 'react-native'
 import {styled} from 'nativewind';
 import { SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 import { useRouter } from 'expo-router'
@@ -7,10 +7,10 @@ import clsx from 'clsx'
 import dayjs from 'dayjs'
 import { useApplications } from '@/lib/applications-store'
 import { icons } from '@/constants/icons'
-import { colors } from '@/constants/theme'
+import { colors, spacing } from '@/constants/theme'
 import {
   APPLICATION_FILTERS,
-  getWeekSummary,
+  groupApplications,
   matchesSearch,
   sortApplications,
   type ApplicationFilter,
@@ -26,7 +26,6 @@ const Applications = () => {
   const { applications } = useApplications()
 
   const now = dayjs()
-  const summary = getWeekSummary(applications, now)
   const countFor = (key: ApplicationFilter) => {
     const searchapplications = query === '' ? applications : applications.filter((a) => (matchesSearch(a, query)))
     return key === 'all' ?  searchapplications.length  :  searchapplications.filter((a) => a.type === key).length
@@ -57,27 +56,17 @@ const Applications = () => {
   const emptyMessage = getEmptyMessage()
 
   return (
-    <SafeAreaView className="flex-1 bg-background mx-5 pt-5">
-      <View className="apps-header mx-5">
-        <View>
-          <Text className="apps-title">Applications</Text>
-          <Text className="apps-subtitle">
-            {summary.total} tracked · {summary.dueThisWeek} due this week
-          </Text>
-        </View>
-        <Pressable className="home-icon-button-primary" onPress={() => router.push("/application/new")} accessibilityRole="button" accessibilityLabel="Add application">
-          <Image source={icons.plus} className="size-5" tintColor={colors.background} />
-        </Pressable>
-      </View>
+    <SafeAreaView className="flex-1 bg-background">
+      <Text className="page-title">Applications</Text>
       {/* Search Box */}
-      <View className="search-box mx-5">
-        <Image source={icons.search} className="size-4.5" tintColor={colors.mutedForeground} />
+      <View className="search-box">
+        <Image source={icons.search} className="size-[18px]" tintColor={colors.inkMuted} />
         <TextInput
           className="search-input"
           value={query}
           onChangeText={setQuery}
-          placeholder="Search role, company or professor"
-          placeholderTextColor={colors.mutedForeground}
+          placeholder="Search applications"
+          placeholderTextColor={colors.inkSubtle}
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="while-editing"
@@ -85,29 +74,37 @@ const Applications = () => {
           accessibilityLabel="Search applications"
         />
       </View>
-       {/* Search Buttom */}
-      <View className="filter-row mx-5" accessibilityRole="tablist">
+      {/* Filter buttons; they scroll sideways when they don't all fit */}
+      <ScrollView
+        horizontal
+        className="filter-row"
+        contentContainerClassName="gap-[7px] px-5"
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        accessibilityRole="tablist"
+      >
         {APPLICATION_FILTERS.map((option) => {
           const isActive = filter === option.key
           return (
             <Pressable
               key={option.key}
-              className={clsx('filter-chip', isActive ? 'filter-chip-active' : option.chipClass)}
+              className={clsx('filter-chip', isActive && 'filter-chip-active')}
               onPress={() => setFilter(option.key)}
+              hitSlop={{ top: 6, bottom: 6 }}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
             >
               <Text className={clsx('filter-chip-text', isActive && 'filter-chip-text-active')}>
-                {option.label} {countFor(option.key)}
+                {option.label}{' '}
+                <Text className={isActive ? 'filter-chip-count-active' : 'filter-chip-count'}>{countFor(option.key)}</Text>
               </Text>
             </Pressable>
           )
         })}
-      </View>
+      </ScrollView>
       {/* Application List */}
-      <FlatList
-        className="mt-4.5 mx-5"
-        data={searachedApplications}
+      <SectionList
+        sections={groupApplications(searachedApplications, now)}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <Pressable
@@ -117,12 +114,20 @@ const Applications = () => {
             <ApplicationCard application={item} now={now} />
           </Pressable>
         )}
-        ItemSeparatorComponent={() => <View className="h-2.5" />}
+        renderSectionHeader={({ section }) => (
+          <View className="app-group">
+            <Text className="app-group-text">{section.title}</Text>
+            <Text className="app-group-text">{section.data.length}</Text>
+          </View>
+        )}
+        stickySectionHeadersEnabled={false}
+        ItemSeparatorComponent={() => <View className="h-[10px]" />}
         ListEmptyComponent={<Text className="home-empty-state">{emptyMessage}</Text>}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerClassName="pb-30"
+        // NativeWind has no className for SectionList
+        contentContainerStyle={{ paddingHorizontal: spacing[5], paddingBottom: spacing[30] }}
       />
     </SafeAreaView>
   )

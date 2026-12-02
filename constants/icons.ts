@@ -13,13 +13,11 @@ import medium from "@/assets/icons/medium.png";
 import menu from "@/assets/icons/menu.png";
 import notion from "@/assets/icons/notion.png";
 import openai from "@/assets/icons/openai.png";
-import plus from "@/assets/icons/plus.png";
 import setting from "@/assets/icons/setting.png";
 import spotify from "@/assets/icons/spotify.png";
 import wallet from "@/assets/icons/wallet.png";
 import briefcase from "@/assets/icons/briefcase.png";
 import calendar from "@/assets/icons/calendar.png";
-import clock from "@/assets/icons/clock.png";
 import link from "@/assets/icons/link.png";
 import mail from "@/assets/icons/mail.png";
 import profile from "@/assets/icons/profile.png";
@@ -37,7 +35,6 @@ export const icons = {
     add,
     back,
     menu,
-    plus,
     notion,
     dropbox,
     openai,
@@ -50,7 +47,6 @@ export const icons = {
     canva,
     briefcase,
     calendar,
-    clock,
     link,
     mail,
     profile,

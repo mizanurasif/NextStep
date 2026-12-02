@@ -17,7 +17,6 @@ import plus from "@/assets/icons/plus.png";
 import setting from "@/assets/icons/setting.png";
 import spotify from "@/assets/icons/spotify.png";
 import wallet from "@/assets/icons/wallet.png";
-import bell from "@/assets/icons/bell.png";
 import briefcase from "@/assets/icons/briefcase.png";
 import calendar from "@/assets/icons/calendar.png";
 import clock from "@/assets/icons/clock.png";
@@ -49,7 +48,6 @@ export const icons = {
     github,
     claude,
     canva,
-    bell,
     briefcase,
     calendar,
     clock,

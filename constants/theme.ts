@@ -18,12 +18,17 @@ export const colors = {
     jobStrong: "#3b78a8",
     universityStrong: "#7a55b8",
     professorStrong: "#2f8a5f",
-    // From the "Pine" redesign: near-black text, its gray for inactive items, the light
+    // From the "Pine" redesign: near-black text, its grays for
+    // secondary text (inkMuted) and inactive items (inkSubtle), the light
     // hairline around white surfaces, and the off-white drawn on top of ink
     ink: "#16201b",
+    inkMuted: "#5f6b64",
     inkSubtle: "#a2aba5",
     hairline: "#dfe3de",
     onInk: "#f4f5f2",
+    // The dark green card on Home, and the text on it
+    pine: "#1f3a2f",
+    onPine: "#eef2ec",
 } as const;
 
 export const spacing = {

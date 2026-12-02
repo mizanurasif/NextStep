@@ -188,6 +188,9 @@ declare global {
 
     interface ListHeadingProps {
         title: string;
+        // The link on the right; leave it out for a plain heading
+        action?: string;
+        onPress?: () => void;
     }
 }
 

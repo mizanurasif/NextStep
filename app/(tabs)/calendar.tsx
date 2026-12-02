@@ -8,17 +8,11 @@ import dayjs from 'dayjs'
 import { useApplications } from '@/lib/applications-store'
 import { icons } from '@/constants/icons'
 import { colors } from '@/constants/theme'
-import { getCalendarEvents, getMonthGrid, groupEventsByDay } from '@/lib/applications'
+import { TYPE_META, getCalendarEvents, getMonthGrid, groupEventsByDay } from '@/lib/applications'
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
-const TYPE_COLORS: Record<ApplicationType, string> = {
-  job: colors.jobStrong,
-  university: colors.universityStrong,
-  professor: colors.professorStrong,
-}
 
 const LEGEND: { type: ApplicationType; label: string }[] = [
   { type: 'job', label: 'Job' },
@@ -83,7 +77,7 @@ const Calendar = () => {
                     </Text>
                     <View className="cal-dots">
                       {dotTypes.map((type) => (
-                        <View key={type} className="cal-dot" style={{ backgroundColor: TYPE_COLORS[type] }} />
+                        <View key={type} className="cal-dot" style={{ backgroundColor: TYPE_META[type].color }} />
                       ))}
                     </View>
                   </Pressable>
@@ -96,7 +90,7 @@ const Calendar = () => {
         <View className="cal-legend">
           {LEGEND.map((item) => (
             <View key={item.type} className="cal-legend-item">
-              <View className="cal-legend-dot" style={{ backgroundColor: TYPE_COLORS[item.type] }} />
+              <View className="cal-legend-dot" style={{ backgroundColor: TYPE_META[item.type].color }} />
               <Text className="cal-legend-text">{item.label}</Text>
             </View>
           ))}
@@ -114,7 +108,7 @@ const Calendar = () => {
                 onPress={() => router.push({ pathname: '/application/[id]', params: { id: event.applicationId } })}
                 accessibilityRole="button"
               >
-                <View className="cal-event-bar" style={{ backgroundColor: TYPE_COLORS[event.type] }} />
+                <View className="cal-event-bar" style={{ backgroundColor: TYPE_META[event.type].color }} />
                 <View className="cal-event-copy">
                   <Text className="cal-event-title" numberOfLines={1}>{event.title}</Text>
                   <Text className="cal-event-meta" numberOfLines={1}>{event.meta}</Text>

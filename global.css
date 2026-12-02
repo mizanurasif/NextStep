@@ -24,9 +24,12 @@
     --color-university-strong: #7a55b8;
     --color-professor-strong: #2f8a5f;
     --color-ink: #16201b;
+    --color-ink-muted: #5f6b64;
     --color-ink-subtle: #a2aba5;
     --color-hairline: #dfe3de;
     --color-on-ink: #f4f5f2;
+    --color-pine: #1f3a2f;
+    --color-on-pine: #eef2ec;
 
     --spacing-0: 0px;
     --spacing-1: 4px;
@@ -73,20 +76,12 @@
         @apply size-[50px] items-center justify-center rounded-[17px] bg-ink;
     }
 
-    .home-avatar-initials {
-        @apply size-14 items-center justify-center rounded-full bg-university;
-    }
-
-    .home-avatar-text {
-        @apply text-lg font-sans-extrabold text-primary;
+    .home-date {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-ink-muted;
     }
 
     .home-greeting {
-        @apply ml-3 text-sm font-sans-semibold text-muted-foreground;
-    }
-
-    .home-name {
-        @apply ml-3 text-2xl font-sans-extrabold text-primary;
+        @apply mt-[3px] text-[25px] font-sans-semibold tracking-[-0.5px] text-ink;
     }
 
     .home-actions {
@@ -94,55 +89,67 @@
     }
 
     .home-icon-button {
-        @apply size-11 items-center justify-center rounded-full border border-black/15;
+        @apply size-10 items-center justify-center rounded-full border border-hairline bg-white;
     }
 
     .home-icon-button-primary {
         @apply size-11 items-center justify-center rounded-full bg-primary;
     }
 
-    .home-icon-dot {
-        @apply absolute right-2.5 top-2 size-2 rounded-full bg-accent;
+    .attention-card {
+        @apply mt-5 rounded-tl-lg rounded-tr-4xl rounded-br-lg rounded-bl-4xl bg-pine p-6;
     }
 
-    .home-summary-card {
-        @apply mt-5 gap-3.5 rounded-tl-lg rounded-tr-4xl rounded-br-lg rounded-bl-4xl bg-accent p-6;
+    .attention-head {
+        @apply flex-row items-center justify-between;
     }
 
-    .home-summary-label {
-        @apply text-base font-sans-bold text-primary;
+    .attention-label {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-on-pine/60;
     }
 
-    .home-summary-row {
-        @apply flex-row items-end justify-between;
+    .attention-action {
+        @apply text-[13px] font-sans text-on-pine/60;
     }
 
-    .home-summary-count {
-        @apply text-4xl font-sans-extrabold text-primary;
+    .attention-row {
+        @apply flex-row items-center gap-3 pt-[14px];
     }
 
-    .home-summary-caption {
-        @apply text-base font-sans-bold text-primary;
+    .attention-bar {
+        @apply h-[38px] w-1 rounded-full;
     }
 
-    .home-summary-meta {
-        @apply text-right text-sm font-sans-semibold text-primary;
+    .attention-copy {
+        @apply min-w-0 flex-1 gap-[3px];
     }
 
-    .home-progress-track {
-        @apply h-2 overflow-hidden rounded-full bg-primary/20;
+    .attention-title {
+        @apply text-[15px] font-sans-semibold text-on-pine;
     }
 
-    .home-progress-fill {
-        @apply h-2 rounded-full bg-primary;
+    .attention-meta {
+        @apply text-[13px] font-sans text-on-pine/60;
     }
 
-    .home-progress-text {
-        @apply text-xs font-sans-semibold text-primary;
+    .attention-late {
+        @apply text-[12px] font-sans-medium text-on-pine;
     }
 
-    .home-section-meta {
-        @apply text-sm font-sans-bold text-muted-foreground;
+    .welcome-title {
+        @apply text-[19px] font-sans-semibold tracking-[-0.19px] text-on-pine;
+    }
+
+    .welcome-text {
+        @apply mt-1 text-[13.5px] font-sans text-on-pine/60;
+    }
+
+    .welcome-button {
+        @apply mt-4 self-start rounded-full bg-on-pine px-5 py-3;
+    }
+
+    .welcome-button-text {
+        @apply text-[14px] font-sans-semibold text-ink;
     }
 
     .type-chip {
@@ -153,56 +160,90 @@
         @apply text-xs font-sans-bold text-primary;
     }
 
-    .due-card {
-        @apply mr-3 w-44 gap-2.5 rounded-2xl border border-border bg-card p-3.5;
+    /* Needs a background so the list is hidden when it scrolls under */
+    .home-sticky {
+        @apply bg-background;
     }
 
-    .due-card-top {
-        @apply flex-row items-center justify-between;
+    /* Figma sizes on Home are in px: 1rem is 14px here, so text-base, py-3.5 etc. come out smaller */
+    .week-row {
+        @apply flex-row gap-1;
     }
 
-    .due-card-left {
-        @apply text-xs font-sans-bold text-urgent;
+    .week-day {
+        @apply min-h-[72px] flex-1 items-center gap-[6px] rounded-[14px] border border-transparent pb-2 pt-[9px];
     }
 
-    .due-card-title {
-        @apply text-base font-sans-extrabold text-primary;
+    .week-day-today {
+        @apply border-hairline bg-white;
     }
 
-    .due-card-org {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+    .week-day-selected {
+        @apply border-ink bg-ink;
     }
 
-    .reply-row {
-        @apply flex-row items-center gap-3 rounded-2xl border border-border p-3;
+    .week-day-name {
+        @apply text-[11px] font-sans text-ink-muted;
     }
 
-    .reply-icon {
-        @apply size-11 items-center justify-center rounded-xl;
+    .week-day-number {
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
-    .reply-copy {
-        @apply min-w-0 flex-1;
+    .week-day-text-selected {
+        @apply text-on-ink;
     }
 
-    .reply-name {
-        @apply text-base font-sans-extrabold text-primary;
+    .week-dots {
+        @apply h-[6px] flex-row gap-[3px];
     }
 
-    .reply-meta {
-        @apply text-xs font-sans-semibold text-muted-foreground;
+    .week-dot {
+        @apply size-[6px] rounded-full;
     }
 
-    .reply-pill {
-        @apply rounded-full bg-muted px-2.5 py-1.5;
+    .coming-card {
+        @apply overflow-hidden rounded-[20px] border border-hairline bg-white;
     }
 
-    .reply-pill-urgent {
-        @apply bg-accent;
+    .coming-row {
+        @apply flex-row items-center gap-3 px-[15px] py-[14px];
     }
 
-    .reply-pill-text {
-        @apply text-xs font-sans-bold text-primary;
+    .coming-row-divider {
+        @apply border-t border-hairline;
+    }
+
+    .coming-bar {
+        @apply h-[38px] w-1 rounded-full;
+    }
+
+    .coming-copy {
+        @apply min-w-0 flex-1 gap-[3px];
+    }
+
+    .coming-title {
+        @apply text-[15px] font-sans-semibold text-ink;
+    }
+
+    .coming-meta {
+        @apply text-[13px] font-sans text-ink-muted;
+    }
+
+    .coming-when {
+        @apply items-end gap-[2px];
+    }
+
+    .coming-day {
+        @apply text-[14px] font-sans-medium text-ink;
+    }
+
+    .coming-day-urgent {
+        @apply text-urgent;
+    }
+
+    .coming-time {
+        @apply text-[12px] font-sans text-ink-muted;
     }
 
     .apps-header {
@@ -604,23 +645,7 @@
     }
 
     .home-header {
-        @apply mb-2.5 flex-row items-center justify-between;
-    }
-
-    .home-user {
-        @apply flex-row items-center;
-    }
-
-    .home-avatar {
-        @apply size-16 rounded-full;
-    }
-
-    .home-user-name {
-        @apply ml-4 text-2xl font-sans-bold text-primary;
-    }
-
-    .home-add-icon {
-        @apply size-12;
+        @apply flex-row items-center justify-between gap-3;
     }
 
     .home-balance-card {
@@ -644,19 +669,15 @@
     }
 
     .list-head {
-        @apply my-5 flex-row items-center justify-between;
+        @apply mb-[10px] mt-[26px] flex-row items-center justify-between;
     }
 
     .list-title {
-        @apply text-2xl font-sans-bold text-primary;
-    }
-
-    .list-action {
-        @apply rounded-full border border-black/20 px-4 py-1;
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
     .list-action-text {
-        @apply text-lg font-sans-semibold text-primary;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .upcoming-card {

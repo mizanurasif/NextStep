@@ -1,12 +1,14 @@
 import dayjs, { type Dayjs } from "dayjs";
 import type { ImageSourcePropType } from "react-native";
 import { icons } from "@/constants/icons";
+import { colors } from "@/constants/theme";
 import { getStatus, type StatusEvent } from "@/lib/status";
 
-export const TYPE_META: Record<ApplicationType, { label: string; chipClass: string; icon: ImageSourcePropType }> = {
-    job: { label: "Job", chipClass: "bg-job", icon: icons.briefcase },
-    university: { label: "University", chipClass: "bg-university", icon: icons.university },
-    professor: { label: "Professor", chipClass: "bg-professor", icon: icons.mail },
+// `color` is the strong version, for the small dots and bars on Home and the calendar
+export const TYPE_META: Record<ApplicationType, { label: string; chipClass: string; color: string; icon: ImageSourcePropType }> = {
+    job: { label: "Job", chipClass: "bg-job", color: colors.jobStrong, icon: icons.briefcase },
+    university: { label: "University", chipClass: "bg-university", color: colors.universityStrong, icon: icons.university },
+    professor: { label: "Professor", chipClass: "bg-professor", color: colors.professorStrong, icon: icons.mail },
 };
 
 type StageTone = "muted" | "dark" | "accent" | "positive";
@@ -99,32 +101,12 @@ export const formatTimeDistance = (date: string, now: Dayjs) => {
     return unit ? `${value} ${unit}` : value;
 };
 
-export const formatDaysLeft = (deadline: string, now: Dayjs) =>
-    dayjs(deadline).isBefore(now) ? "Deadline passed" : `${formatTimeDistance(deadline, now)} left`;
-
 export const formatDaysAgo = (date: string, now: Dayjs) => {
     const days = now.startOf("day").diff(dayjs(date).startOf("day"), "day");
     if (days <= 0) return "today";
     if (days === 1) return "yesterday";
     return `${days} days ago`;
 };
-
-// Applications you still need to act on before a deadline in the next 7 days, soonest first
-export const getDueSoon = (applications: Application[], now: Dayjs) =>
-    applications
-        .filter((a) => {
-            const deadline = getStatus(a, now).liveDeadline;
-            return !!deadline && dayjs(deadline).isAfter(now) && !dayjs(deadline).isAfter(now.add(7, "day"));
-        })
-        .sort((a, b) => dayjs(a.deadline).valueOf() - dayjs(b.deadline).valueOf());
-
-export type AwaitingReply = Application;
-
-// Still waiting on the other side (phase "waiting"), the one you've waited on longest first
-export const getAwaitingReplies = (applications: Application[]) =>
-    applications
-        .filter((a) => getStatus(a).phase === "waiting")
-        .sort((a, b) => dayjs(getStatus(a).sentAt).valueOf() - dayjs(getStatus(b).sentAt).valueOf());
 
 // The date line on a list card, in words: "Interview Nov 25", "Applied Nov 15",
 // "Follow up", "Missed Nov 20", "Nov 20"… `urgent` paints it red.
@@ -203,23 +185,59 @@ export const getLinkedProfessors = (applications: Application[], universityId: s
 
 export const getWeekSummary = (applications: Application[], now: Dayjs) => {
     const weekEnd = now.add(7, "day");
-    const isThisWeek = (date?: string | null) => !!date && dayjs(date).isAfter(now) && dayjs(date).isBefore(weekEnd);
-    const statuses = applications.map((a) => getStatus(a, now));
+    const isThisWeek = (date: string | null) => !!date && dayjs(date).isAfter(now) && dayjs(date).isBefore(weekEnd);
 
     return {
-        dueThisWeek: statuses.filter((s) => isThisWeek(s.liveDeadline)).length,
-        upcomingInterviews: applications.filter((a) => a.type === "job" && isThisWeek(a.interviewAt)).length,
-        awaitingReply: statuses.filter((s) => s.phase === "waiting").length,
-        // Everything past "to do" has been applied, submitted or emailed
-        submitted: statuses.filter((s) => s.phase !== "to_do").length,
+        dueThisWeek: applications.filter((a) => isThisWeek(getStatus(a, now).liveDeadline)).length,
         total: applications.length,
     };
+};
+
+// "Machine Learning Lab · University of Alberta" → "Machine Learning Lab"
+const shortOrg = (application: Application) => application.organization.split("·")[0].trim();
+
+export type AttentionItem = {
+    applicationId: string;
+    type: ApplicationType;
+    title: string;
+    meta: string;
+    // When it became late, or null when it's simply due now
+    lateSince: ISODateString | null;
+};
+
+// How many days a late application stays in "Needs attention"
+const ATTENTION_DAYS = 10;
+
+// Applications that became late in the last ATTENTION_DAYS days: a deadline that passed before you applied (or answered an offer),
+// an interview that's over but still at the interview stage, or a professor to follow up with.
+// Which date matters comes from the status; "due now" comes first, then the most recently late
+export const getNeedsAttention = (applications: Application[], now: Dayjs): AttentionItem[] => {
+    const oldest = now.subtract(ATTENTION_DAYS, "day").startOf("day");
+    const reason = (a: Application) => {
+        const key = getStatus(a, now).keyDate;
+        const isPast = !!key && "date" in key && !!key.date && !dayjs(key.date).isAfter(now);
+        if (key?.kind === "follow_up" && key.due) return { words: "Follow up", lateSince: isPast ? key.date : null };
+        if (key?.kind === "deadline" && key.live && isPast) {
+            return { words: key.forOffer ? "Answer the offer" : "Deadline passed", lateSince: key.date };
+        }
+        if (key?.kind === "interview" && isPast) return { words: "Update after interview", lateSince: key.date };
+        return null;
+    };
+
+    return applications
+        .flatMap((a) => {
+            const late = reason(a);
+            if (!late || (late.lateSince && dayjs(late.lateSince).isBefore(oldest))) return [];
+            return [{ applicationId: a.id, type: a.type, title: a.title, meta: `${late.words} · ${shortOrg(a)}`, lateSince: late.lateSince }];
+        })
+        .sort((a, b) => dayjs(b.lateSince ?? now).valueOf() - dayjs(a.lateSince ?? now).valueOf());
 };
 
 export type CalendarEvent = {
     id: string;
     applicationId: string;
     type: ApplicationType;
+    kind: StatusEvent["kind"];
     date: ISODateString;
     title: string;
     meta: string;
@@ -229,9 +247,6 @@ export type CalendarEvent = {
 // emails sent to professors and their follow-ups. Which dates come from the status
 // (status.events); this only words them
 export const getCalendarEvents = (applications: Application[]): CalendarEvent[] => {
-    // "Machine Learning Lab · University of Alberta" → "Machine Learning Lab"
-    const shortOrg = (application: Application) => application.organization.split("·")[0].trim();
-
     const words = (a: Application, kind: StatusEvent["kind"]) => {
         switch (kind) {
             case "deadline":
@@ -251,6 +266,7 @@ export const getCalendarEvents = (applications: Application[]): CalendarEvent[] 
             id: `${a.id}-${event.kind === "follow_up" ? "follow-up" : event.kind}`,
             applicationId: a.id,
             type: a.type,
+            kind: event.kind,
             date: event.date,
             ...words(a, event.kind),
         })),
@@ -266,6 +282,13 @@ export const groupEventsByDay = (events: CalendarEvent[]) =>
         (groups[key] ??= []).push(event);
         return groups;
     }, {});
+
+// The 7 days of the week `now` is in, Monday first
+export const getWeekDays = (now: Dayjs) => {
+    // day() is 0 on Sunday, so this is how many days ago Monday was (0 on Monday, 6 on Sunday)
+    const monday = now.startOf("day").subtract((now.day() + 6) % 7, "day");
+    return Array.from({ length: 7 }, (_, i) => monday.add(i, "day"));
+};
 
 // The days to draw for a month, Sunday first, with nulls padding the first week
 export const getMonthGrid = (month: Dayjs) => {

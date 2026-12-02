@@ -10,7 +10,7 @@ export const APPLICATIONS: Application[] = APP_DATA.applications;
 
 export const tabs: AppTab[] = [
     { name: "index", title: "Home", icon: icons.home },
-    { name: "applications", title: "Applications", icon: icons.briefcase },
+    { name: "applications", title: "Apps", icon: icons.apps },
     { name: "calendar", title: "Calendar", icon: icons.calendar },
     { name: "profile", title: "Profile", icon: icons.profile },
 ];

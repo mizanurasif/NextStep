@@ -23,6 +23,10 @@
     --color-job-strong: #3b78a8;
     --color-university-strong: #7a55b8;
     --color-professor-strong: #2f8a5f;
+    --color-ink: #16201b;
+    --color-ink-subtle: #a2aba5;
+    --color-hairline: #dfe3de;
+    --color-on-ink: #f4f5f2;
 
     --spacing-0: 0px;
     --spacing-1: 4px;
@@ -53,20 +57,20 @@
 }
 
 @layer components {
-    .tabs-icon {
-        @apply size-12 items-center justify-center;
-    }
-
-    .tabs-pill {
-        @apply size-12 items-center justify-center rounded-full bg-transparent;
-    }
-
-    .tabs-active {
-        @apply bg-accent;
-    }
-
     .tabs-glyph {
-        @apply size-6;
+        @apply size-[22px];
+    }
+
+    .tabs-label {
+        @apply mt-1 text-[11px] leading-[14px] font-sans text-ink-subtle;
+    }
+
+    .tabs-label-active {
+        @apply mt-1 text-[11px] leading-[14px] font-sans-semibold text-ink;
+    }
+
+    .tabs-add {
+        @apply size-[50px] items-center justify-center rounded-[17px] bg-ink;
     }
 
     .home-avatar-initials {

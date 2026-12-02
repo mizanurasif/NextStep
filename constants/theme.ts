@@ -18,6 +18,12 @@ export const colors = {
     jobStrong: "#3b78a8",
     universityStrong: "#7a55b8",
     professorStrong: "#2f8a5f",
+    // From the "Pine" redesign: near-black text, its gray for inactive items, the light
+    // hairline around white surfaces, and the off-white drawn on top of ink
+    ink: "#16201b",
+    inkSubtle: "#a2aba5",
+    hairline: "#dfe3de",
+    onInk: "#f4f5f2",
 } as const;
 
 export const spacing = {
@@ -44,11 +50,14 @@ export const spacing = {
 
 export const components = {
     tabBar: {
-        height: spacing[18],
-        horizontalInset: spacing[5],
-        radius: spacing[8],
-        iconFrame: spacing[12],
+        height: 68,
+        horizontalInset: 14,
+        paddingHorizontal: 6,
+        radius: spacing[7],
+        iconFrame: spacing[7],
+        iconSize: 22,
         itemPaddingVertical: spacing[2],
+        addSize: 50,
     },
 } as const;
 

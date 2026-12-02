@@ -1,6 +1,7 @@
 import activity from "@/assets/icons/activity.png";
 import add from "@/assets/icons/add.png";
 import adobe from "@/assets/icons/adobe.png";
+import apps from "@/assets/icons/apps.png";
 import back from "@/assets/icons/back.png";
 import canva from "@/assets/icons/canva.png";
 import claude from "@/assets/icons/claude.png";
@@ -24,10 +25,13 @@ import link from "@/assets/icons/link.png";
 import mail from "@/assets/icons/mail.png";
 import profile from "@/assets/icons/profile.png";
 import search from "@/assets/icons/search.png";
+import tabAdd from "@/assets/icons/tab-add.png";
 import university from "@/assets/icons/university.png";
 
 export const icons = {
     home,
+    apps,
+    tabAdd,
     wallet,
     setting,
     activity,

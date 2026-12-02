@@ -300,17 +300,12 @@ export const getMonthGrid = (month: Dayjs) => {
     return [...blanks, ...days];
 };
 
-// Numbers for the profile tiles
-export const getProfileStats = (applications: Application[]) => {
-    const jobs = applications.filter((a): a is JobApplication => a.type === "job");
-    // Past "to do" = the application or email went out
-    const isSent = (a: Application) => getStatus(a).phase !== "to_do";
-    const emailed = applications.filter((a): a is ProfessorApplication => a.type === "professor" && isSent(a));
-
-    return {
-        jobsApplied: jobs.filter(isSent).length,
-        interviews: jobs.filter((a) => !!a.interviewAt).length,
-        professorsReplied: emailed.filter((a) => a.stage === "replied").length,
-        professorsEmailed: emailed.length,
-    };
-};
+// The three numbers on Profile
+export const getProfileStats = (applications: Application[]) => ({
+    // Not finished yet
+    active: applications.filter((a) => getStatus(a).phase !== "closed").length,
+    // Past "to do" = the application or email went out, finished ones included
+    submitted: applications.filter((a) => getStatus(a).phase !== "to_do").length,
+    // Job offers and university admissions
+    offers: applications.filter((a) => a.stage === "offer" || a.stage === "admitted").length,
+});

@@ -8,7 +8,7 @@ import { getStatus } from "@/lib/status";
 //
 // It never touches the phone. Applications go in, plain data comes out:
 //
-//   planReminders(applications, { now, alarmsSupported })
+//   planReminders(applications, { now, alarmsSupported, switches })
 //     → { notifications: [...], alarms: [...] }
 //
 // Two adapters then carry the plan out. Both have the same one-method interface,
@@ -49,6 +49,9 @@ export type ReminderPlan = {
     notifications: PlannedReminder[];
     alarms: PlannedReminder[];
 };
+
+// The Notifications and Alarms switches in Profile (see lib/settings)
+export type ReminderSwitches = { notifications: boolean; alarms: boolean };
 
 // The interface both adapters satisfy (and a fake one in a test could too)
 export type ReminderDelivery = {
@@ -120,15 +123,19 @@ const reminderTitle = (reminder: Reminder, deadline: string | null, date: Date) 
 // 3. How each one is delivered
 // -------------------------------------------------------------------------------------
 
-// Splits the list between the two adapters:
+// Applies the switches in Profile, then splits the list between the two adapters:
+//   - Alarms off: an alarm reminder becomes an ordinary one
+//   - Notifications off: ordinary reminders are left out, so only alarms remain (both off = nothing)
 //   - "+ Alarm" reminders ring as real alarms when this phone can (Android with notify-kit)
 //   - everything else, and every alarm on a phone that can't ring one, is a notification
 // Each side keeps only its soonest MAX_SCHEDULED
 export const planReminders = (
     applications: Application[],
-    { now, alarmsSupported }: { now: Date; alarmsSupported: boolean },
+    { now, alarmsSupported, switches }: { now: Date; alarmsSupported: boolean; switches: ReminderSwitches },
 ): ReminderPlan => {
-    const all = listReminders(applications, now);
+    const all = listReminders(applications, now)
+        .map((reminder) => ({ ...reminder, alarm: reminder.alarm && switches.alarms }))
+        .filter((reminder) => reminder.alarm || switches.notifications);
     const rings = (reminder: PlannedReminder) => alarmsSupported && reminder.alarm;
 
     return {

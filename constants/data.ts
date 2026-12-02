@@ -5,7 +5,6 @@ import appData from "./data.json";
 // exact types from type.d.ts (e.g. "job" instead of any string)
 const APP_DATA = appData as AppData;
 
-export const USER: UserProfile = APP_DATA.user;
 export const APPLICATIONS: Application[] = APP_DATA.applications;
 
 export const tabs: AppTab[] = [

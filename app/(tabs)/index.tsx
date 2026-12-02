@@ -8,7 +8,7 @@ import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import clsx from "clsx";
 import { useAiAccess, whenAllowed } from "@/lib/ai/access";
-import { USER } from "@/constants/data";
+import { useAuth } from "@/lib/auth-context";
 import { useApplications } from "@/lib/applications-store";
 import { colors } from "@/constants/theme";
 import { TYPE_META, getCalendarEvents, getGreeting, getNeedsAttention, getWeekDays, groupEventsByDay } from "@/lib/applications";
@@ -25,6 +25,7 @@ const PREVIEW_COUNT = 3;
 const dayKey = (day: Dayjs) => day.format("YYYY-MM-DD");
 
 export default function App() {
+  const { name } = useAuth();
   const { applications, loading, error } = useApplications();
   const { research } = useAiAccess();
   const now = dayjs();
@@ -64,7 +65,7 @@ export default function App() {
             <Text className="home-date">{now.format("ddd, D MMM")}</Text>
             {/* Shrinks to stay on one line when the greeting or name is long */}
             <Text className="home-greeting" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-              {getGreeting(now)} {USER.name.split(" ")[0]}
+              {getGreeting(now)} {name.split(" ")[0]}
             </Text>
           </View>
           <View className="home-actions">

@@ -22,6 +22,7 @@ import { FOLLOW_UP_DAYS, STAGES_BY_TYPE, changeStage } from '@/lib/stage-transit
 import DateTimeField from '@/components/DateTimeField'
 import { ensureAlarmPermissions } from '@/lib/alarms'
 import { useAiAccess, whenAllowed } from '@/lib/ai/access'
+import { useSettings } from '@/lib/settings'
 import { MAX_CIRCULAR_CHARS, type CircularFields } from '@/lib/ai/circular'
 import { FREE_FILLS_PER_DAY } from '@/lib/ai/gemini'
 
@@ -69,6 +70,7 @@ type Props = {
 const ApplicationForm = ({ application, onSave }: Props) => {
   const router = useRouter()
   const isEditing = !!application
+  const { settings } = useSettings()
   // The saved reminders as chips, worked out once when the form opens (see lib/reminders)
   const [initialReminders] = useState(() =>
     remindersToChoices(application?.reminders ?? [], application?.deadline ?? null, dayjs()),
@@ -85,9 +87,12 @@ const ApplicationForm = ({ application, onSave }: Props) => {
   const [remindersOn, setRemindersOn] = useState(
     initialReminders.presetKeys.length > 0 || initialReminders.customTimes.length > 0,
   )
-  // Nothing is picked by default; the user chooses presets (by key) and adds custom times
+  // The user chooses presets (by key) and adds custom times. A new application starts with none;
+  // the default reminder from Profile is picked when it gets a deadline (see changeDeadline)
   const [presetKeys, setPresetKeys] = useState<string[]>(initialReminders.presetKeys)
   const [customTimes, setCustomTimes] = useState<Date[]>(initialReminders.customTimes)
+  // Picked at most once, so it doesn't come back after the user removes it
+  const [defaultPicked, setDefaultPicked] = useState(isEditing)
   // The custom time being picked, before it's added
   const [customDraft, setCustomDraft] = useState<Date | null>(null)
   // Reminders (by preset key or custom key) that should also ring an alarm
@@ -138,7 +143,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
   // Without a deadline, reminders are only limited by the current time
   const deadlineDay = deadline ? dayjs(deadline) : null
   // The reminder rows, all ruled by lib/reminders. The presets follow the deadline: a far one offers
-  // 1 week / 3 days / on the day, a close one just 1 hour. Without a deadline there's nothing to count
+  // 1 week / 3 days / 1 day / on the day, a close one just 1 hour. Without a deadline there's nothing to count
   // back from, so only custom times are offered
   const reminderChoices = remindersOn ? { presetKeys, customTimes, alarmKeys } : { presetKeys: [], customTimes: [], alarmKeys: [] }
   const presets = deadlineDay ? getReminderPresets(deadlineDay, now) : []
@@ -182,6 +187,18 @@ const ApplicationForm = ({ application, onSave }: Props) => {
     setShowErrors(false)
   }
 
+  // Also picks the default reminder from Profile, the first time the deadline is far enough away for it.
+  // Reminders the user already chose are left alone
+  const changeDeadline = (next: Date) => {
+    setDeadline(next)
+    const { defaultReminder } = settings
+    if (defaultPicked || presetKeys.length > 0 || customTimes.length > 0) return
+    if (!getReminderPresets(next, dayjs()).some((preset) => preset.key === defaultReminder)) return
+    setPresetKeys([defaultReminder])
+    setRemindersOn(true)
+    setDefaultPicked(true)
+  }
+
   // Only fills what the circular states, so anything already typed stays unless the AI found a value;
   // the summary is added to the notes rather than replacing them
   const applyCircular = (fields: CircularFields) => {
@@ -194,7 +211,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
     if (fields.intake) setIntake(fields.intake)
     if (fields.contactEmail) setContactEmail(fields.contactEmail)
     if (fields.researchArea) setResearchArea(fields.researchArea)
-    if (fields.deadline) setDeadline(new Date(fields.deadline))
+    if (fields.deadline) changeDeadline(new Date(fields.deadline))
     const summary = fields.summary
     if (summary) setNotes((current) => (current.trim() ? `${current.trim()}\n\n${summary}` : summary))
   }
@@ -521,7 +538,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
           )}
 
           <Field label={needsDeadline ? 'Deadline' : 'Deadline (optional)'} error={showErrors ? errors.deadline : ''}>
-            <DateTimeField label="Deadline" value={deadline} onChange={setDeadline} hasError={showErrors && !!errors.deadline} />
+            <DateTimeField label="Deadline" value={deadline} onChange={changeDeadline} hasError={showErrors && !!errors.deadline} />
           </Field>
 
           <View className="gap-[10px]">
@@ -613,9 +630,19 @@ const ApplicationForm = ({ application, onSave }: Props) => {
             )}
 
             {showErrors && errors.reminders ? <Text className="auth-error">{errors.reminders}</Text> : null}
-            {remindersOn && pickedCount > 0 && <Text className="form-helper">Tap the bell to ring an alarm too.</Text>}
+            {remindersOn && pickedCount > 0 && (
+              <Text className="form-helper">
+                {settings.alarms ? 'Tap the bell to ring an alarm too.' : "Alarms are off in Profile, so the bell won't ring."}
+              </Text>
+            )}
             {remindersOn && !deadline && <Text className="form-helper">Pick a deadline to see more choices.</Text>}
-            {deadline && needsDeadline && <Text className="form-helper">You&apos;ll always be notified when the deadline passes.</Text>}
+            {!settings.notifications ? (
+              <Text className="form-helper">
+                {settings.alarms ? 'Notifications are off in Profile, so only alarms go off.' : 'Notifications are off in Profile, so nothing goes off.'}
+              </Text>
+            ) : (
+              deadline && needsDeadline && <Text className="form-helper">You&apos;ll always be notified when the deadline passes.</Text>
+            )}
           </View>
 
           <Field label="Notes">

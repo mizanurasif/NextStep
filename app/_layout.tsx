@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { AuthProvider } from '@/lib/auth-context'
 import { ApplicationsProvider } from '@/lib/applications-store'
 import { AiAccessProvider } from '@/lib/ai/access'
+import { SettingsProvider } from '@/lib/settings'
 import { useReminderNotifications } from '@/lib/use-reminder-notifications'
 
 SplashScreen.preventAutoHideAsync();
@@ -44,8 +45,10 @@ export default function RootLayout() {
     <AuthProvider>
       <AiAccessProvider>
         <ApplicationsProvider>
-          <ReminderNotifications />
-          <Stack screenOptions={{headerShown: false}} />
+          <SettingsProvider>
+            <ReminderNotifications />
+            <Stack screenOptions={{headerShown: false}} />
+          </SettingsProvider>
         </ApplicationsProvider>
       </AiAccessProvider>
     </AuthProvider>

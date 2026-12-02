@@ -254,10 +254,6 @@
         @apply mx-5 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
-    .apps-title {
-        @apply text-3xl font-sans-extrabold text-primary;
-    }
-
     .search-box {
         @apply mx-5 mt-6 h-[46px] flex-row items-center gap-[10px] rounded-[14px] border border-hairline bg-white px-[14px];
     }
@@ -525,18 +521,6 @@
 
     .reminder-row {
         @apply flex-row flex-wrap gap-2;
-    }
-
-    .reminder-chip {
-        @apply h-10 justify-center rounded-full border border-black/20 px-3.5;
-    }
-
-    .reminder-chip-on {
-        @apply border-accent bg-accent;
-    }
-
-    .reminder-chip-text {
-        @apply text-sm font-sans-bold text-primary;
     }
 
     .timeline-item {
@@ -947,80 +931,65 @@
     }
 
     .auth-content {
-        @apply grow px-5 pb-10 pt-8;
-    }
-
-    .auth-brand-block {
-        @apply mt-2 items-center;
-    }
-
-    .auth-logo-wrap {
-        @apply mb-7 flex-row items-center gap-3;
+        @apply grow px-6 pb-6 pt-5;
     }
 
     /* The app logo (assets/images/logo-mark.png), already a rounded tile */
     .auth-logo-mark {
-        @apply size-14 rounded-2xl;
-    }
-
-    .auth-wordmark {
-        @apply text-3xl font-sans-extrabold text-primary;
-    }
-
-    .auth-wordmark-sub {
-        @apply -mt-1 text-xs font-sans-semibold uppercase tracking-[1px] text-muted-foreground;
+        @apply size-11;
     }
 
     .auth-title {
-        @apply text-3xl font-sans-bold text-primary;
+        @apply mt-[34px] text-[36px] leading-[38px] font-sans-semibold tracking-[-1.08px] text-ink;
     }
 
     .auth-subtitle {
-        @apply mt-2 max-w-[320px] text-center text-base font-sans-medium text-muted-foreground;
-    }
-
-    .auth-card {
-        @apply mt-8 rounded-3xl border border-border bg-card p-5;
+        @apply mb-[30px] mt-[10px] text-[15px] leading-[22px] font-sans text-ink-muted;
     }
 
     .auth-form {
         @apply gap-4;
     }
 
-    .auth-field {
-        @apply gap-2;
+    /* Room for Show / Hide on the right */
+    .auth-password-input {
+        @apply pr-[68px];
     }
 
-    .auth-label {
-        @apply text-sm font-sans-semibold text-primary;
+    .auth-show {
+        @apply absolute bottom-0 right-0 top-0 justify-center px-4;
     }
 
-    .auth-input {
-        @apply rounded-2xl border border-border bg-background px-4 py-4 text-base font-sans-medium text-primary;
+    .auth-show-text {
+        @apply text-[13px] font-sans text-ink-subtle;
     }
 
-    .auth-input-error {
-        @apply border-destructive;
+    .auth-forgot {
+        @apply mt-3 self-end;
+    }
+
+    .auth-forgot-text {
+        @apply text-[13px] font-sans text-ink-muted;
+    }
+
+    .auth-submit {
+        @apply mt-6 h-[54px] items-center justify-center rounded-[16px] bg-ink;
+    }
+
+    .auth-submit-disabled {
+        @apply bg-ink/45;
+    }
+
+    .auth-submit-text {
+        @apply text-[16px] font-sans-semibold text-on-ink;
+    }
+
+    .auth-terms {
+        @apply mt-4 text-center text-[12.5px] font-sans text-ink-subtle;
     }
 
     .auth-error {
         @apply text-xs font-sans-medium text-destructive;
-    }
-
-    .auth-helper {
-        @apply text-sm font-sans-medium text-muted-foreground;
-    }
-
-    .auth-button {
-        @apply mt-1 items-center rounded-2xl bg-accent py-4;
-    }
-
-    .auth-button-disabled {
-        @apply bg-accent/45;
-    }
-
-    .auth-button-text {
-        @apply text-base font-sans-bold text-primary;
     }
 
     .auth-divider-row {
@@ -1036,15 +1005,15 @@
     }
 
     .auth-link-row {
-        @apply mt-5 flex-row items-center justify-center gap-1;
+        @apply mt-auto flex-row items-center justify-center gap-1 pt-8;
     }
 
     .auth-link-copy {
-        @apply text-sm font-sans-medium text-muted-foreground;
+        @apply text-[14px] font-sans text-ink-muted;
     }
 
     .auth-link {
-        @apply text-sm font-sans-bold text-accent;
+        @apply text-[14px] font-sans-bold text-ink;
     }
 
     .modal-overlay {
@@ -1179,79 +1148,80 @@
         @apply text-[12px] font-sans text-ink-muted;
     }
 
+    .profile-title {
+        @apply mb-4 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
+    }
+
     .profile-hero {
-        @apply mt-4.5 items-center gap-1;
+        @apply flex-row items-center gap-[14px];
     }
 
     .profile-avatar {
-        @apply size-26 items-center justify-center overflow-hidden rounded-full border-3 border-accent bg-university;
+        @apply size-[56px] items-center justify-center overflow-hidden rounded-full bg-pine;
     }
 
     .profile-avatar-text {
-        @apply text-[34px] font-sans-extrabold text-primary;
+        @apply text-[20px] font-sans-semibold text-on-pine;
     }
 
     .profile-name {
-        @apply mt-2 text-[22px] font-sans-extrabold text-primary;
+        @apply text-[18px] font-sans-semibold text-ink;
     }
 
     .profile-email {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply mt-[3px] text-[14px] font-sans text-ink-muted;
     }
 
     .profile-stats {
-        @apply mt-5 flex-row gap-2.5;
+        @apply mt-[18px] flex-row rounded-[18px] border border-hairline bg-white;
     }
 
     .profile-stat {
-        @apply flex-1 gap-0.5 rounded-[20px] px-3 py-3.5;
+        @apply flex-1 gap-1 px-[15px] py-[13px];
     }
 
-    .profile-stat-value {
-        @apply text-2xl font-sans-extrabold text-primary;
+    .profile-stat-divider {
+        @apply border-l border-hairline;
     }
 
     .profile-stat-label {
-        @apply text-xs font-sans-bold text-primary;
+        @apply text-[12px] font-sans text-ink-muted;
+    }
+
+    .profile-stat-value {
+        @apply text-[15px] font-sans-semibold text-ink;
+    }
+
+    .profile-stat-value-good {
+        @apply text-pine-strong;
     }
 
     .settings-card {
-        @apply mt-5 overflow-hidden rounded-3xl border border-border bg-card;
+        @apply overflow-hidden rounded-[20px] border border-hairline bg-white;
     }
 
     .settings-row {
-        @apply min-h-15 flex-row items-center gap-3 px-4 py-2.5;
+        @apply min-h-[51px] flex-row items-center gap-3 px-4 py-[10px];
     }
 
-    .settings-row-divider {
-        @apply border-b border-black/10;
+    .settings-divider {
+        @apply border-t border-hairline;
     }
 
-    .settings-copy {
-        @apply flex-1;
+    .settings-label {
+        @apply flex-1 text-[15px] font-sans text-ink;
     }
 
-    .settings-title {
-        @apply text-base font-sans-extrabold text-primary;
+    .settings-value {
+        @apply text-[14px] font-sans text-ink-muted;
     }
 
-    .settings-detail {
-        @apply text-xs font-sans-semibold text-muted-foreground;
+    /* What opens under a row when it is tapped */
+    .settings-panel {
+        @apply gap-3 px-4 pb-4;
     }
 
-    .settings-pill {
-        @apply rounded-full bg-muted px-2.5 py-1;
-    }
-
-    .settings-pill-text {
-        @apply text-xs font-sans-bold text-primary;
-    }
-
-    .sign-out-button {
-        @apply mt-4 h-13 items-center justify-center rounded-[18px] border-[1.5px] border-primary;
-    }
-
-    .sign-out-text {
-        @apply text-base font-sans-extrabold text-primary;
+    .settings-sign-out {
+        @apply text-[15px] font-sans text-urgent-strong;
     }
 }

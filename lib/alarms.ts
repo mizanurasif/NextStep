@@ -118,6 +118,14 @@ export const alarmDelivery: ReminderDelivery = {
     },
 };
 
+// Alarms were turned off in Profile: a snoozed one shouldn't ring either
+export const cancelSnoozedAlarms = async () => {
+    if (!notifee) return;
+    const scheduled = await notifee.getTriggerNotificationIds();
+    const snoozed = scheduled.filter((id) => id.startsWith(SNOOZE_PREFIX));
+    if (snoozed.length) await notifee.cancelTriggerNotifications(snoozed);
+};
+
 // The alarm's title without the ⏰. Alarms scheduled by an older build have no data.title,
 // so for those the emoji is stripped from the shown title
 export const getAlarmTitle = (notification: Notification) => {

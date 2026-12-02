@@ -42,6 +42,12 @@ if (Notifications) {
     });
 }
 
+// Only looks; never shows the permission prompt
+export const hasNotificationPermission = async () => {
+    if (!Notifications) return false;
+    return (await Notifications.getPermissionsAsync()).granted;
+};
+
 // Android 13+ only shows the permission prompt once a channel exists, so create it first
 export const ensureNotificationPermission = async () => {
     if (!Notifications) return false;

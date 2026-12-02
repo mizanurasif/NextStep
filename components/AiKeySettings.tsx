@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import clsx from 'clsx'
 import { colors } from '@/constants/theme'
 import { useAiAccess } from '@/lib/ai/access'
@@ -9,16 +10,15 @@ import { showToast } from '@/lib/toast'
 
 const PROVIDER_OPTIONS: AiProvider[] = ['openai', 'claude']
 
-// The Profile tab's AI section: the user adds or removes their own OpenAI or Claude key. It only
-// edits the setting; what the key unlocks is decided in lib/ai/access.tsx
+// The AI row in Profile's settings. A tap opens the form where the user adds or removes their own
+// OpenAI or Claude key. It only edits the setting; what the key unlocks is decided in lib/ai/access.tsx
 const AiKeySettings = () => {
   const { aiKey, loading, saveAiKey, removeAiKey, freeFillsLeft } = useAiAccess()
+  const [isOpen, setIsOpen] = useState(false)
   const [provider, setProvider] = useState<AiProvider>('openai')
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
-
-  if (loading) return null
 
   const save = async () => {
     const apiKey = draft.trim()
@@ -50,63 +50,77 @@ const AiKeySettings = () => {
   }
 
   return (
-    <View className="settings-card gap-3 p-4">
-      <View className="settings-copy">
-        <Text className="settings-title">AI</Text>
-        <Text className="settings-detail">
-          {aiKey
-            ? `Using your ${PROVIDERS[aiKey.provider].label} key (…${aiKey.apiKey.slice(-4)}) for Ask NextStep and filling forms.`
-            : `Add an OpenAI or Claude API key to use Ask NextStep. Without one you get ${FREE_FILLS_PER_DAY} free form fills a day${freeFillsLeft !== null ? ` (${freeFillsLeft} left today)` : ''}.`}
-        </Text>
-        <Text className="settings-detail">The key stays on this phone in encrypted storage, and AI use is billed to your account.</Text>
-      </View>
+    <View className="settings-divider">
+      <Pressable
+        className="settings-row"
+        onPress={() => setIsOpen(!isOpen)}
+        disabled={loading}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isOpen }}
+      >
+        <Ionicons name="sparkles-outline" size={18} color={colors.ink} />
+        <Text className="settings-label">AI</Text>
+        {!loading && <Text className="settings-value">{aiKey ? PROVIDERS[aiKey.provider].label : 'Not set'}</Text>}
+        <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.inkMuted} />
+      </Pressable>
 
-      {aiKey ? (
-        <Pressable className="reminder-chip self-start" onPress={remove} accessibilityRole="button">
-          <Text className="reminder-chip-text">Remove key</Text>
-        </Pressable>
-      ) : (
-        <>
-          <View className="flex-row gap-2" accessibilityRole="radiogroup">
-            {PROVIDER_OPTIONS.map((option) => (
-              <Pressable
-                key={option}
-                className={clsx('reminder-chip', provider === option && 'reminder-chip-on')}
-                onPress={() => {
-                  setProvider(option)
+      {isOpen && !loading && (
+        <View className="settings-panel">
+          <Text className="form-helper">
+            {aiKey
+              ? `Using your ${PROVIDERS[aiKey.provider].label} key (…${aiKey.apiKey.slice(-4)}) for Ask NextStep and filling forms.`
+              : `Add an OpenAI or Claude API key to use Ask NextStep. Without one you get ${FREE_FILLS_PER_DAY} free form fills a day${freeFillsLeft !== null ? ` (${freeFillsLeft} left today)` : ''}.`}
+          </Text>
+          <Text className="form-helper">The key stays on this phone in encrypted storage, and AI use is billed to your account.</Text>
+
+          {aiKey ? (
+            <Pressable className="filter-chip self-start" onPress={remove} accessibilityRole="button">
+              <Text className="filter-chip-text">Remove key</Text>
+            </Pressable>
+          ) : (
+            <>
+              <View className="flex-row gap-2" accessibilityRole="radiogroup">
+                {PROVIDER_OPTIONS.map((option) => (
+                  <Pressable
+                    key={option}
+                    className={clsx('filter-chip', provider === option && 'filter-chip-active')}
+                    onPress={() => {
+                      setProvider(option)
+                      setError('')
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: provider === option }}
+                  >
+                    <Text className={clsx('filter-chip-text', provider === option && 'filter-chip-text-active')}>{PROVIDERS[option].label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <TextInput
+                className={clsx('form-input', error && 'form-input-error')}
+                value={draft}
+                onChangeText={(text) => {
+                  setDraft(text)
                   setError('')
                 }}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: provider === option }}
+                placeholder={`${PROVIDERS[provider].label} API key (${PROVIDERS[provider].keyHint})`}
+                placeholderTextColor={colors.inkSubtle}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              {!!error && <Text className="auth-error">{error}</Text>}
+              <Pressable
+                className={clsx('form-save', (!draft.trim() || isSaving) && 'form-save-disabled')}
+                onPress={save}
+                disabled={!draft.trim() || isSaving}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !draft.trim() || isSaving, busy: isSaving }}
               >
-                <Text className="reminder-chip-text">{PROVIDERS[option].label}</Text>
+                <Text className="form-save-text">{isSaving ? 'Saving…' : 'Save key'}</Text>
               </Pressable>
-            ))}
-          </View>
-          <TextInput
-            className={clsx('auth-input', error && 'auth-input-error')}
-            value={draft}
-            onChangeText={(text) => {
-              setDraft(text)
-              setError('')
-            }}
-            placeholder={`${PROVIDERS[provider].label} API key (${PROVIDERS[provider].keyHint})`}
-            placeholderTextColor={colors.mutedForeground}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {!!error && <Text className="auth-error">{error}</Text>}
-          <Pressable
-            className={clsx('auth-button', (!draft.trim() || isSaving) && 'auth-button-disabled')}
-            onPress={save}
-            disabled={!draft.trim() || isSaving}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !draft.trim() || isSaving, busy: isSaving }}
-          >
-            <Text className="auth-button-text">{isSaving ? 'Saving…' : 'Save key'}</Text>
-          </Pressable>
-        </>
+            </>
+          )}
+        </View>
       )}
     </View>
   )

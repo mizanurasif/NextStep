@@ -3,7 +3,7 @@ import dayjs, { type Dayjs } from "dayjs";
 // ─────────────────────────────────────────────────────────────────────────────
 // Reminder schedule: everything about the user's own deadline reminders.
 //
-//   1. Presets          the "1 week before" / "3 days before" / "On the day" / "1 hour before" chips
+//   1. Presets          the "1 week before" / "3 days before" / "1 day before" / "On the day" / "1 hour before" chips
 //   2. Fire time        the exact moment a saved reminder goes off
 //   3. Labels           how a reminder reads on screen
 //   4. Custom times     checking and suggesting a time the user picks
@@ -43,8 +43,20 @@ export type ReminderPreset = {
 // depends on the deadline's time (see onDayPreset)
 const WEEK_BEFORE: ReminderPreset = { key: "week", label: "1 week before", minutesBefore: 7 * MINUTES_PER_DAY };
 const THREE_DAYS_BEFORE: ReminderPreset = { key: "3days", label: "3 days before", minutesBefore: 3 * MINUTES_PER_DAY };
+const DAY_BEFORE: ReminderPreset = { key: "day", label: "1 day before", minutesBefore: MINUTES_PER_DAY };
 const HOUR_BEFORE: ReminderPreset = { key: "hour", label: "1 hour before", minutesBefore: MINUTES_PER_HOUR };
-const FIXED_PRESETS = [WEEK_BEFORE, THREE_DAYS_BEFORE, HOUR_BEFORE];
+const FIXED_PRESETS = [WEEK_BEFORE, THREE_DAYS_BEFORE, DAY_BEFORE, HOUR_BEFORE];
+
+// The choices for "Default reminder" in Profile: a preset's key, or "none"
+export type DefaultReminder = "none" | "week" | "3days" | "day" | "on_day";
+
+export const DEFAULT_REMINDER_OPTIONS: { key: DefaultReminder; label: string }[] = [
+    { key: "none", label: "None" },
+    { key: "week", label: WEEK_BEFORE.label },
+    { key: "3days", label: THREE_DAYS_BEFORE.label },
+    { key: "day", label: DAY_BEFORE.label },
+    { key: "on_day", label: ON_DAY_LABEL },
+];
 
 // "On the day" for this deadline: the minutes from 9 AM on its date to the deadline itself.
 // A deadline at 11:59 PM gives 899 minutes; a deadline at or before 9 AM gives 0 or less (not offered)
@@ -56,21 +68,21 @@ const onDayPreset = (deadline: Dayjs): ReminderPreset => ({
 });
 
 // The preset chips that fit how far away the deadline is:
-//   a week or more away  → 1 week before, 3 days before, on the day
-//   3 days or more away  → 3 days before, on the day
-//   a day or more away   → on the day
+//   a week or more away  → 1 week before, 3 days before, 1 day before, on the day
+//   3 days or more away  → 3 days before, 1 day before, on the day
+//   a day or more away   → 1 day before, on the day
 //   less than a day away → 1 hour before
 // Any preset whose time has already passed (or is under a minute away) is left out.
 //
-// Example: now = Nov 12, 10 AM, deadline = Nov 14, 11:59 PM (2.5 days away) → [On the day · 9 AM]
+// Example: now = Nov 12, 10 AM, deadline = Nov 14, 11:59 PM (2.5 days away) → [1 day before, On the day · 9 AM]
 export const getReminderPresets = (deadline: DateInput, now: Dayjs): ReminderPreset[] => {
     const end = dayjs(deadline);
     const minutesLeft = end.diff(now, "minute");
 
     let presets: ReminderPreset[];
-    if (minutesLeft >= 7 * MINUTES_PER_DAY) presets = [WEEK_BEFORE, THREE_DAYS_BEFORE, onDayPreset(end)];
-    else if (minutesLeft >= 3 * MINUTES_PER_DAY) presets = [THREE_DAYS_BEFORE, onDayPreset(end)];
-    else if (minutesLeft >= MINUTES_PER_DAY) presets = [onDayPreset(end)];
+    if (minutesLeft >= 7 * MINUTES_PER_DAY) presets = [WEEK_BEFORE, THREE_DAYS_BEFORE, DAY_BEFORE, onDayPreset(end)];
+    else if (minutesLeft >= 3 * MINUTES_PER_DAY) presets = [THREE_DAYS_BEFORE, DAY_BEFORE, onDayPreset(end)];
+    else if (minutesLeft >= MINUTES_PER_DAY) presets = [DAY_BEFORE, onDayPreset(end)];
     else presets = [HOUR_BEFORE];
 
     return presets.filter(

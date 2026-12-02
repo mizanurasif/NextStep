@@ -42,6 +42,8 @@ export type PlannedReminder = {
     // The user picked "+ Alarm". In `alarms` it rings like a clock; in `notifications` it means
     // this phone can't ring one, so the notification should be as loud as possible instead
     alarm: boolean;
+    // An alarm while Alarms is off in Profile: it still shows, full screen, but makes no sound
+    silent: boolean;
 };
 
 // The plan: which reminders go to which adapter
@@ -77,7 +79,7 @@ export const listReminders = (applications: Application[], now: Date): PlannedRe
         // Adds one reminder for this application, unless its time has already passed
         const add = (key: string, date: Date, title: string, alarm = false, text = body) => {
             if (date <= now) return;
-            list.push({ id: `${application.id}:${key}`, applicationId: application.id, date, title, body: text, alarm });
+            list.push({ id: `${application.id}:${key}`, applicationId: application.id, date, title, body: text, alarm, silent: false });
         };
 
         // Which dates still matter is decided in lib/status
@@ -124,9 +126,9 @@ const reminderTitle = (reminder: Reminder, deadline: string | null, date: Date) 
 // -------------------------------------------------------------------------------------
 
 // Applies the switches in Profile, then splits the list between the two adapters:
-//   - Alarms off: an alarm reminder becomes an ordinary one
-//   - Notifications off: ordinary reminders are left out, so only alarms remain (both off = nothing)
-//   - "+ Alarm" reminders ring as real alarms when this phone can (Android with notify-kit)
+//   - Alarms off: an alarm still shows, but silently
+//   - Notifications off: only alarms that may ring remain (both off = nothing)
+//   - "+ Alarm" reminders go off as real alarms when this phone can (Android with notify-kit)
 //   - everything else, and every alarm on a phone that can't ring one, is a notification
 // Each side keeps only its soonest MAX_SCHEDULED
 export const planReminders = (
@@ -134,8 +136,8 @@ export const planReminders = (
     { now, alarmsSupported, switches }: { now: Date; alarmsSupported: boolean; switches: ReminderSwitches },
 ): ReminderPlan => {
     const all = listReminders(applications, now)
-        .map((reminder) => ({ ...reminder, alarm: reminder.alarm && switches.alarms }))
-        .filter((reminder) => reminder.alarm || switches.notifications);
+        .filter((reminder) => switches.notifications || (reminder.alarm && switches.alarms))
+        .map((reminder) => ({ ...reminder, silent: reminder.alarm && !switches.alarms }));
     const rings = (reminder: PlannedReminder) => alarmsSupported && reminder.alarm;
 
     return {

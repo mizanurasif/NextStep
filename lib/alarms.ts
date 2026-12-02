@@ -1,7 +1,7 @@
 import { Alert, Linking, Platform, TurboModuleRegistry } from "react-native";
 import type NotifeeModule from "react-native-notify-kit";
 import type { Event, Notification } from "react-native-notify-kit";
-import type { ReminderDelivery } from "@/lib/reminder-plan";
+import type { ReminderDelivery, ReminderSwitches } from "@/lib/reminder-plan";
 
 // Real ringing alarms (looping sound, Stop / Snooze buttons, full-screen when allowed) are Android only:
 // iOS has no API for that, so there an alarm reminder stays a loud expo-notifications notification.
@@ -34,6 +34,8 @@ export const alarmsSupported = notifee !== null;
 // "alarm" is res/raw/alarm.wav, bundled by the expo-notifications `sounds` option in app.json
 const CHANNEL_ID = "deadline-alarm";
 const SOUND = "alarm";
+// For alarms while Alarms is off in Profile: the same full screen, without sound or vibration
+const SILENT_CHANNEL_ID = "silent-alarm";
 
 // Scheduled alarms start with "alarm:", snoozed ones with "snooze:"; sync only replaces the first kind
 const ALARM_PREFIX = "alarm:";
@@ -44,7 +46,7 @@ const RING_FOR_MS = 10 * 60_000;
 
 const isAlarmId = (id?: string) => !!id && (id.startsWith(ALARM_PREFIX) || id.startsWith(SNOOZE_PREFIX));
 
-const createChannel = async () => {
+const createChannels = async () => {
     if (!kit || !notifee) return;
     await notifee.createChannel({
         id: CHANNEL_ID,
@@ -56,21 +58,30 @@ const createChannel = async () => {
         bypassDnd: true,
         visibility: kit.AndroidVisibility.PUBLIC,
     });
+    await notifee.createChannel({
+        id: SILENT_CHANNEL_ID,
+        name: "Silent alarms",
+        // Anything lower can't open full screen
+        importance: kit.AndroidImportance.HIGH,
+        vibration: false,
+        visibility: kit.AndroidVisibility.PUBLIC,
+    });
 };
 
 // The notification that rings: loops its sound, can't be swiped away, wakes the screen,
 // and asks Android to open the app full-screen.
-// `data.title` keeps the plain title, so the alarm screen and snooze never have to strip the ⏰
-const buildNotification = (id: string, title: string, body: string, applicationId: string): Notification => ({
+// `data.title` keeps the plain title, so the alarm screen and snooze never have to strip the ⏰,
+// and `data.silent` ("yes" or "no") keeps a silent alarm silent when it's snoozed
+const buildNotification = (id: string, title: string, body: string, applicationId: string, silent: boolean): Notification => ({
     id,
     title: `⏰ ${title}`,
     body,
-    data: { applicationId, title },
+    data: { applicationId, title, silent: silent ? "yes" : "no" },
     android: {
-        channelId: CHANNEL_ID,
+        channelId: silent ? SILENT_CHANNEL_ID : CHANNEL_ID,
         category: kit!.AndroidCategory.ALARM,
         importance: kit!.AndroidImportance.HIGH,
-        loopSound: true,
+        loopSound: !silent,
         ongoing: true,
         autoCancel: false,
         lightUpScreen: true,
@@ -95,11 +106,11 @@ const scheduleAt = async (notification: Notification, date: Date) => {
 
 // The alarm adapter (see ReminderDelivery in lib/reminder-plan): cancels the alarms it scheduled
 // before, then schedules exactly `reminders` as ringing alarms.
-// Snoozed alarms are left alone so they still ring. Does nothing where alarms aren't supported
+// Snoozed alarms are left alone here (see updateSnoozedAlarms). Does nothing where alarms aren't supported
 export const alarmDelivery: ReminderDelivery = {
     replaceAll: async (reminders) => {
         if (!notifee) return;
-        await createChannel();
+        await createChannels();
         const scheduled = await notifee.getTriggerNotificationIds();
         const stale = scheduled.filter((id) => id.startsWith(ALARM_PREFIX));
         if (stale.length) await notifee.cancelTriggerNotifications(stale);
@@ -108,7 +119,7 @@ export const alarmDelivery: ReminderDelivery = {
             // One bad alarm shouldn't stop the rest from being scheduled
             try {
                 await scheduleAt(
-                    buildNotification(`${ALARM_PREFIX}${reminder.id}`, reminder.title, reminder.body, reminder.applicationId),
+                    buildNotification(`${ALARM_PREFIX}${reminder.id}`, reminder.title, reminder.body, reminder.applicationId, reminder.silent),
                     reminder.date,
                 );
             } catch (error) {
@@ -118,12 +129,25 @@ export const alarmDelivery: ReminderDelivery = {
     },
 };
 
-// Alarms were turned off in Profile: a snoozed one shouldn't ring either
-export const cancelSnoozedAlarms = async () => {
-    if (!notifee) return;
-    const scheduled = await notifee.getTriggerNotificationIds();
-    const snoozed = scheduled.filter((id) => id.startsWith(SNOOZE_PREFIX));
-    if (snoozed.length) await notifee.cancelTriggerNotifications(snoozed);
+const isSilent = (notification: Notification) => notification.data?.silent === "yes";
+
+// Makes snoozed alarms follow the switches in Profile too: cancelled when both are off, otherwise
+// set again at the same time when they should now ring, or now be silent
+export const updateSnoozedAlarms = async ({ notifications, alarms }: ReminderSwitches) => {
+    if (!kit || !notifee) return;
+    for (const { notification, trigger } of await notifee.getTriggerNotifications()) {
+        const id = notification.id;
+        if (!id?.startsWith(SNOOZE_PREFIX)) continue;
+        if (!notifications && !alarms) {
+            await notifee.cancelTriggerNotification(id);
+        } else if (isSilent(notification) === alarms && trigger.type === kit.TriggerType.TIMESTAMP) {
+            const applicationId = String(notification.data?.applicationId ?? "");
+            await scheduleAt(
+                buildNotification(id, getAlarmTitle(notification), notification.body ?? "", applicationId, !alarms),
+                new Date(trigger.timestamp),
+            );
+        }
+    }
 };
 
 // The alarm's title without the ⏰. Alarms scheduled by an older build have no data.title,
@@ -139,6 +163,12 @@ export const stopAlarm = async (id: string) => {
     await notifee.cancelNotification(id);
 };
 
+// Takes an alarm that already went off away from the phone, by its reminder's id (see PlannedReminder).
+// Unlike stopAlarm it leaves one that's still to come alone, as both have the same id
+export const dismissAlarm = async (reminderId: string) => {
+    await notifee?.cancelDisplayedNotification(`${ALARM_PREFIX}${reminderId}`);
+};
+
 // Silences this alarm and rings it again in a few minutes
 export const snoozeAlarm = async (notification: Notification) => {
     if (!notifee || !notification.id) return;
@@ -147,7 +177,7 @@ export const snoozeAlarm = async (notification: Notification) => {
     const title = getAlarmTitle(notification);
     const applicationId = String(notification.data?.applicationId ?? "");
     await scheduleAt(
-        buildNotification(`${SNOOZE_PREFIX}${original}`, title, notification.body ?? "", applicationId),
+        buildNotification(`${SNOOZE_PREFIX}${original}`, title, notification.body ?? "", applicationId, isSilent(notification)),
         new Date(Date.now() + SNOOZE_MINUTES * 60_000),
     );
 };

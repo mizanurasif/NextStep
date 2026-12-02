@@ -10,6 +10,7 @@ import clsx from "clsx";
 import { useAiAccess, whenAllowed } from "@/lib/ai/access";
 import { useAuth } from "@/lib/auth-context";
 import { useApplications } from "@/lib/applications-store";
+import { useNotificationLog } from "@/lib/notification-log";
 import { colors } from "@/constants/theme";
 import { TYPE_META, getCalendarEvents, getGreeting, getNeedsAttention, getWeekDays, groupEventsByDay } from "@/lib/applications";
 import ListHeading from "@/components/ListHeading";
@@ -28,6 +29,7 @@ export default function App() {
   const { name } = useAuth();
   const { applications, loading, error } = useApplications();
   const { research } = useAiAccess();
+  const { hasUnseen } = useNotificationLog();
   const now = dayjs();
   const needsAttention = getNeedsAttention(applications, now);
   // The list is also empty while loading or after an error, which doesn't mean there are none
@@ -79,8 +81,14 @@ export default function App() {
             >
               <Ionicons name="sparkles-outline" size={18} color={colors.ink} />
             </Pressable>
-            <Pressable className="home-icon-button" accessibilityRole="button" accessibilityLabel="Notifications">
+            <Pressable
+              className="home-icon-button"
+              onPress={() => router.push("/notifications")}
+              accessibilityRole="button"
+              accessibilityLabel={hasUnseen ? "Notifications, new ones" : "Notifications"}
+            >
               <Ionicons name="notifications-outline" size={18} color={colors.ink} />
+              {hasUnseen && <View className="home-bell-dot" />}
             </Pressable>
           </View>
         </View>

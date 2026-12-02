@@ -632,7 +632,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
             {showErrors && errors.reminders ? <Text className="auth-error">{errors.reminders}</Text> : null}
             {remindersOn && pickedCount > 0 && (
               <Text className="form-helper">
-                {settings.alarms ? 'Tap the bell to ring an alarm too.' : "Alarms are off in Profile, so the bell won't ring."}
+                {settings.alarms ? 'Tap the bell to ring an alarm too.' : 'Alarms are off in Profile, so an alarm shows without sound.'}
               </Text>
             )}
             {remindersOn && !deadline && <Text className="form-helper">Pick a deadline to see more choices.</Text>}

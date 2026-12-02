@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { alarmsSupported, getRingingAlarm, subscribeToAlarms } from "@/lib/alarms";
 import { useAuth } from "@/lib/auth-context";
 import { useApplications } from "@/lib/applications-store";
+import { useNotificationLog } from "@/lib/notification-log";
 import { notificationsSupported, subscribeToReminderTaps } from "@/lib/notifications";
 import { syncReminders } from "@/lib/reminder-sync";
 import { useSettings } from "@/lib/settings";
@@ -11,9 +12,11 @@ import { useSettings } from "@/lib/settings";
 // Keeps the phone's scheduled reminders in sync with the live applications list
 // and opens the right screen when a reminder is tapped
 export const useReminderNotifications = () => {
-    const { user } = useAuth();
+    const { user, initializing } = useAuth();
+    const uid = user?.uid;
     const { applications, loading } = useApplications();
     const { settings, loading: settingsLoading, permitted, askPermission } = useSettings();
+    const { loading: logLoading, record } = useNotificationLog();
     const { notifications, alarms } = settings;
     const wantsReminders = !settingsLoading && (notifications || alarms);
 
@@ -26,11 +29,13 @@ export const useReminderNotifications = () => {
 
     // Re-runs on every Firebase change, and when Notifications or Alarms is switched in Profile
     useEffect(() => {
-        if (!notificationsSupported || loading || settingsLoading) return;
+        // `initializing`: until the session is restored it only looks signed out, and cancelling then
+        // would leave a phone without internet with no reminders
+        if (!notificationsSupported || initializing || loading || settingsLoading || logLoading) return;
         // An empty list cancels everything, so a signed-out phone keeps no one's reminders
-        if (!user) syncReminders([], { notifications, alarms });
-        else if (permitted) syncReminders(applications, { notifications, alarms });
-    }, [user, applications, loading, settingsLoading, permitted, notifications, alarms]);
+        if (uid && !permitted) return;
+        syncReminders(uid ? applications : [], { notifications, alarms }).then((planned) => record(uid, planned));
+    }, [uid, initializing, applications, loading, settingsLoading, logLoading, permitted, notifications, alarms, record]);
 
     // Opens the application a reminder is about
     useEffect(

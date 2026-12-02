@@ -68,7 +68,7 @@ export const ensureNotificationPermission = async () => {
 };
 
 // Schedules one notification at its date. An alarm reminder that lands here (the phone can't
-// ring a real alarm) gets a ⏰ in its title, and on iOS the loud alarm sound
+// ring a real alarm) gets a ⏰ in its title, and on iOS the loud alarm sound (or none when it's silent)
 const scheduleNotification = async (Notifications: typeof NotificationsModule, reminder: PlannedReminder, sound?: string) => {
     await Notifications.scheduleNotificationAsync({
         identifier: reminder.id,
@@ -78,6 +78,7 @@ const scheduleNotification = async (Notifications: typeof NotificationsModule, r
             // Read back by subscribeToReminderTaps to open the right application
             data: { applicationId: reminder.applicationId },
             ...(sound && { sound, interruptionLevel: "timeSensitive" as const }),
+            ...(reminder.silent && { sound: false }),
         },
         trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -95,7 +96,7 @@ export const notificationDelivery: ReminderDelivery = {
         await Notifications.cancelAllScheduledNotificationsAsync();
 
         for (const reminder of reminders) {
-            const sound = reminder.alarm && Platform.OS === "ios" ? ALARM_SOUND : undefined;
+            const sound = reminder.alarm && !reminder.silent && Platform.OS === "ios" ? ALARM_SOUND : undefined;
             // One bad reminder shouldn't stop the rest from being scheduled
             try {
                 await scheduleNotification(Notifications, reminder, sound);
@@ -108,6 +109,12 @@ export const notificationDelivery: ReminderDelivery = {
             }
         }
     },
+};
+
+// Takes a notification that already came away from the phone, by its reminder's id.
+// One still to come with the same id stays scheduled
+export const dismissNotification = async (reminderId: string) => {
+    await Notifications?.dismissNotificationAsync(reminderId);
 };
 
 // Calls onOpen with the application id when a reminder is tapped: once for a tap that launched

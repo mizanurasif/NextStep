@@ -38,7 +38,7 @@ const SOUND = "alarm";
 // Scheduled alarms start with "alarm:", snoozed ones with "snooze:"; sync only replaces the first kind
 const ALARM_PREFIX = "alarm:";
 const SNOOZE_PREFIX = "snooze:";
-export const SNOOZE_MINUTES = 5;
+export const SNOOZE_MINUTES = 10;
 // Stop ringing on its own after 10 minutes, like a clock alarm
 const RING_FOR_MS = 10 * 60_000;
 

@@ -137,6 +137,27 @@ export const getKeyDateCard = (
   }
 }
 
+// The progress dots on dark green, here and on the ringing alarm.
+// A line runs from each dot to the next, light up to the step you've reached
+export const ProgressDots = ({ steps }: { steps: ReturnType<typeof getStatus>['steps'] }) => (
+  <View className="key-card-steps" accessibilityLabel="Progress">
+    {steps.map((step, index) => (
+      <Fragment key={step.label}>
+        {index > 0 && <View className={clsx('key-card-line', (step.state === 'done' || step.state === 'current') && 'key-card-line-done')} />}
+        {step.state === 'current' ? (
+          <View className="key-card-dot-ring">
+            <View className="key-card-dot-current" />
+          </View>
+        ) : step.state === 'failed' ? (
+          <Ionicons name="close-circle" size={16} color={colors.onPine} />
+        ) : (
+          <View className={clsx('key-card-dot', step.state === 'done' && 'key-card-dot-done')} />
+        )}
+      </Fragment>
+    ))}
+  </View>
+)
+
 type CardAction = { label: string; onPress: () => void }
 
 // The green card: the date that matters most, the progress, and the main button (open the link, write the email…)
@@ -161,23 +182,7 @@ export const KeyDateCard = ({ application, now, action }: { application: Applica
         )}
       </View>
 
-      {/* A line runs from each dot to the next, light up to the step you've reached */}
-      <View className="key-card-steps" accessibilityLabel="Progress">
-        {steps.map((step, index) => (
-          <Fragment key={step.label}>
-            {index > 0 && <View className={clsx('key-card-line', (step.state === 'done' || step.state === 'current') && 'key-card-line-done')} />}
-            {step.state === 'current' ? (
-              <View className="key-card-dot-ring">
-                <View className="key-card-dot-current" />
-              </View>
-            ) : step.state === 'failed' ? (
-              <Ionicons name="close-circle" size={16} color={colors.onPine} />
-            ) : (
-              <View className={clsx('key-card-dot', step.state === 'done' && 'key-card-dot-done')} />
-            )}
-          </Fragment>
-        ))}
-      </View>
+      <ProgressDots steps={steps} />
       <View className="key-card-labels">
         {steps.map((step) => (
           <Text key={step.label} className="key-card-label" numberOfLines={1}>{step.label}</Text>

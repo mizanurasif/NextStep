@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Image, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native'
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { styled } from 'nativewind'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
 import clsx from 'clsx'
 import { colors } from '@/constants/theme'
+import { icons } from '@/constants/icons'
 import { useAuth } from '@/lib/auth-context'
 import { useApplications } from '@/lib/applications-store'
 import { findApplication } from '@/lib/applications'
@@ -149,22 +151,24 @@ const Ask = () => {
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <Stack.Screen options={{ presentation: 'modal' }} />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <View className="modal-header">
-          {/*Ask NextStep Title*/}
-          <View className="flex-1">
-            <Text className="modal-title" accessibilityRole="header">Ask NextStep</Text>
-            {scoped && <Text className="auth-helper" numberOfLines={1}>About {scoped.title} · {scoped.organization}</Text>}
-          </View>
-          {/*Show New Chat button*/}
-          {messages.length > 0 && !isThinking && (
-            <Pressable className="reminder-chip mr-2" onPress={newChat} accessibilityRole="button">
-              <Text className="reminder-chip-text">New chat</Text>
-            </Pressable>
-          )}
-          {/*Close button*/}
-          <Pressable className="modal-close" onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close">
-            <Text className="modal-close-text">✕</Text>
+        <View className="ask-header">
+          {/*Back button*/}
+          <Pressable className="home-icon-button" onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
+            <Image source={icons.back} className="size-[18px]" tintColor={colors.ink} />
           </Pressable>
+          {/*Ask NextStep Title*/}
+          <View className="flex-1 items-center">
+            <Text className="ask-title" accessibilityRole="header">Ask NextStep</Text>
+            {scoped && <Text className="ask-helper" numberOfLines={1}>About {scoped.title} · {scoped.organization}</Text>}
+          </View>
+          {/*Show New Chat button; without it, an empty box of the same size keeps the title centred*/}
+          {messages.length > 0 && !isThinking ? (
+            <Pressable className="home-icon-button" onPress={newChat} accessibilityRole="button" accessibilityLabel="New chat">
+              <Ionicons name="add" size={20} color={colors.ink} />
+            </Pressable>
+          ) : (
+            <View className="size-10" />
+          )}
         </View>
 
         <FlatList
@@ -177,7 +181,7 @@ const Ask = () => {
           // Show initial text and some buttons when message list empty
           ListEmptyComponent={
             <View className="gap-3">
-              <Text className="auth-helper">
+              <Text className="ask-helper">
                 {/*if serach is allowed show innital text otherwise show reaseon:AiAccess*/}
                 {research.allowed
                   ? "Ask what's due, save notes, set notifications and alarms, add applications, or research interview questions, professors and admissions on the web. Every answer lists its sources."
@@ -188,11 +192,11 @@ const Ask = () => {
                 {SUGGESTIONS[scoped ? 'scoped' : 'all'].map((suggestion) => (
                   <Pressable
                     key={suggestion.label}
-                    className="reminder-chip"
+                    className="ask-chip"
                     onPress={() => (suggestion.sendNow ? send(suggestion.prompt) : startDraft(suggestion.prompt))}
                     accessibilityRole="button"
                   >
-                    <Text className="reminder-chip-text">{suggestion.label}</Text>
+                    <Text className="ask-chip-text">{suggestion.label}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -203,17 +207,23 @@ const Ask = () => {
               <View
                 className={clsx(
                   'rounded-2xl px-4 py-3',
-                  item.role === 'user' ? 'bg-accent' : 'border border-border bg-card',
-                  item.isError && 'border-destructive',
+                  item.role === 'user' ? 'bg-ink' : 'border bg-white',
+                  item.role === 'model' && (item.isError ? 'border-destructive' : 'border-hairline'),
                 )}
               >
                 {!item.text && item.status ? (
                   <View className="flex-row items-center gap-2">
-                    <ActivityIndicator size="small" color={colors.primary} />
-                    <Text className="auth-helper flex-shrink" numberOfLines={2}>{item.status}</Text>
+                    <ActivityIndicator size="small" color={colors.inkMuted} />
+                    <Text className="ask-helper flex-shrink" numberOfLines={2}>{item.status}</Text>
                   </View>
                 ) : (
-                  <Text className={clsx('text-base font-sans-medium', item.isError ? 'text-destructive' : 'text-primary')} selectable>
+                  <Text
+                    className={clsx(
+                      'text-base font-sans-medium',
+                      item.role === 'user' ? 'text-on-ink' : item.isError ? 'text-destructive' : 'text-ink',
+                    )}
+                    selectable
+                  >
                     {item.role === 'model' ? readableAnswer(item.text) : item.text}
                   </Text>
                 )}
@@ -223,12 +233,12 @@ const Ask = () => {
                   {item.sources.map((source) => (
                     <Pressable
                       key={source.type === 'web' ? source.url : source.id}
-                      className="max-w-full rounded-full border border-border px-2.5 py-1"
+                      className="max-w-full rounded-full border border-hairline px-2.5 py-1"
                       onPress={() => openSource(source)}
                       accessibilityRole="link"
                       accessibilityLabel={`${source.type === 'web' ? 'Web page' : 'Your application'}: ${source.title}`}
                     >
-                      <Text className="text-xs font-sans-semibold text-muted-foreground" numberOfLines={1}>
+                      <Text className="text-xs font-sans-semibold text-ink-muted" numberOfLines={1}>
                         {source.type === 'web' ? '🌐' : '📄'} {source.title}
                       </Text>
                     </Pressable>
@@ -239,26 +249,26 @@ const Ask = () => {
           )}
         />
 
-        <View className="form-footer flex-row items-end gap-2">
+        <View className="ask-footer">
           <TextInput
             ref={inputRef}
-            className="auth-input max-h-32 flex-1"
+            className="ask-input"
             value={draft}
             onChangeText={setDraft}
             placeholder={scoped ? 'Ask about this application' : 'Ask or research anything'}
-            placeholderTextColor={colors.mutedForeground}
+            placeholderTextColor={colors.inkSubtle}
             multiline
             maxLength={MAX_QUESTION_CHARS}
             textAlignVertical="top"
           />
           <Pressable
-            className={clsx('reminder-chip reminder-chip-on h-14', (!draft.trim() || isThinking) && 'opacity-50')}
+            className={clsx('ask-send', (!draft.trim() || isThinking) && 'opacity-50')}
             onPress={() => send(draft)}
             disabled={!draft.trim() || isThinking}
             accessibilityRole="button"
             accessibilityState={{ disabled: !draft.trim() || isThinking, busy: isThinking }}
           >
-            <Text className="reminder-chip-text">Send</Text>
+            <Text className="ask-send-text">Send</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

@@ -14,6 +14,8 @@ export const colors = {
     university: "#e8def8",
     professor: "#b8e8d0",
     urgent: "#a8431c",
+    // Behind white text on dark green, like "Due today" on the ringing alarm
+    urgentStrong: "#b4532a",
     // Stronger versions of the type colors, for small dots and bars on the calendar
     jobStrong: "#3b78a8",
     universityStrong: "#7a55b8",

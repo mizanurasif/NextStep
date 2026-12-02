@@ -20,6 +20,7 @@
     --color-university: #e8def8;
     --color-professor: #b8e8d0;
     --color-urgent: #a8431c;
+    --color-urgent-strong: #b4532a;
     --color-job-strong: #3b78a8;
     --color-university-strong: #7a55b8;
     --color-professor-strong: #2f8a5f;
@@ -430,6 +431,70 @@
         @apply text-[14px] font-sans-semibold text-ink;
     }
 
+    .alarm-time {
+        @apply mt-[14px] text-[84px] leading-[84px] font-sans-medium tracking-[-4.2px] text-on-pine;
+    }
+
+    .alarm-card {
+        @apply mt-14 w-full rounded-[24px] border border-on-pine/14 bg-on-pine/8 p-5;
+    }
+
+    .alarm-chips {
+        @apply flex-row flex-wrap gap-[6px];
+    }
+
+    .alarm-chip {
+        @apply rounded-[7px] bg-on-pine/12 px-2 py-1;
+    }
+
+    .alarm-chip-text {
+        @apply text-[12px] font-sans-medium text-on-pine;
+    }
+
+    .alarm-chip-due {
+        @apply rounded-[7px] bg-urgent-strong px-2 py-1;
+    }
+
+    .alarm-chip-due-text {
+        @apply text-[12px] font-sans-medium text-white;
+    }
+
+    .alarm-title {
+        @apply mt-3 text-[22px] font-sans-semibold tracking-[-0.44px] text-on-pine;
+    }
+
+    .alarm-subtitle {
+        @apply mb-1 mt-[5px] text-[14.5px] font-sans text-on-pine/70;
+    }
+
+    .alarm-actions {
+        @apply mt-auto w-full gap-3;
+    }
+
+    .alarm-open {
+        @apply h-[54px] items-center justify-center rounded-[16px] bg-on-pine;
+    }
+
+    .alarm-open-text {
+        @apply text-[16px] font-sans-semibold text-pine;
+    }
+
+    .alarm-stop {
+        @apply h-[54px] items-center justify-center rounded-[16px] border border-on-pine/25;
+    }
+
+    .alarm-stop-text {
+        @apply text-[16px] font-sans-semibold text-on-pine;
+    }
+
+    .alarm-snooze {
+        @apply items-center pt-1;
+    }
+
+    .alarm-snooze-text {
+        @apply text-[13.5px] font-sans text-on-pine/60;
+    }
+
     .section-title {
         @apply mb-[10px] mt-[26px] text-[16px] font-sans-semibold text-ink;
     }
@@ -687,6 +752,42 @@
 
     .form-footer {
         @apply border-t border-border px-5 pb-4 pt-3;
+    }
+
+    .ask-header {
+        @apply flex-row items-center justify-between gap-3 px-5 py-3;
+    }
+
+    .ask-title {
+        @apply text-[16px] font-sans-semibold text-ink;
+    }
+
+    .ask-helper {
+        @apply text-sm font-sans-medium text-ink-muted;
+    }
+
+    .ask-chip {
+        @apply h-10 justify-center rounded-full border border-hairline bg-white px-3.5;
+    }
+
+    .ask-chip-text {
+        @apply text-sm font-sans-bold text-ink;
+    }
+
+    .ask-footer {
+        @apply flex-row items-end gap-2 border-t border-hairline px-5 pb-4 pt-3;
+    }
+
+    .ask-input {
+        @apply max-h-32 flex-1 rounded-2xl border border-hairline bg-white px-4 py-4 text-base font-sans-medium text-ink;
+    }
+
+    .ask-send {
+        @apply h-14 justify-center rounded-full bg-pine-strong px-3.5;
+    }
+
+    .ask-send-text {
+        @apply text-sm font-sans-bold text-white;
     }
 
     .home-header {
@@ -952,22 +1053,6 @@
 
     .modal-container {
         @apply mt-auto max-h-[85%] rounded-t-3xl bg-background;
-    }
-
-    .modal-header {
-        @apply flex-row items-center justify-between border-b border-border px-5 py-4;
-    }
-
-    .modal-title {
-        @apply text-xl font-sans-bold text-primary;
-    }
-
-    .modal-close {
-        @apply size-8 items-center justify-center rounded-full bg-muted;
-    }
-
-    .modal-close-text {
-        @apply text-lg font-sans-bold text-primary;
     }
 
     .modal-body {

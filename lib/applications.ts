@@ -98,6 +98,14 @@ export const formatDaysAgo = (date: string, now: Dayjs) => {
     return `${days} days ago`;
 };
 
+// "2 days left", "Today", "2 days ago". Counts calendar days, so tomorrow morning is "1 day left" even late tonight
+export const formatDaysAway = (date: string, now: Dayjs) => {
+    const days = dayjs(date).startOf("day").diff(now.startOf("day"), "day");
+    if (days === 0) return "Today";
+    const count = Math.abs(days);
+    return `${count} ${count === 1 ? "day" : "days"} ${days > 0 ? "left" : "ago"}`;
+};
+
 // The date on a list card, shown right under the stage: "Nov 15" under Applied, "Follow up Nov 27"
 // under Waiting, "Missed Nov 20" under Saved… A word the stage already says is left out.
 // `missed` paints it red: the date passed before you did it. Which date it is comes from the status; this only words it

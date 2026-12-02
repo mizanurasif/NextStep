@@ -242,6 +242,10 @@
         @apply text-[12px] font-sans text-ink-muted;
     }
 
+    .coming-missed {
+        @apply text-destructive;
+    }
+
     .page-title {
         @apply mx-5 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
@@ -987,11 +991,11 @@
     }
 
     .cal-header {
-        @apply flex-row items-center justify-between;
+        @apply flex-row items-center justify-between gap-3;
     }
 
     .cal-month {
-        @apply text-2xl font-sans-extrabold text-primary;
+        @apply flex-1 text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
     .cal-nav {
@@ -999,15 +1003,15 @@
     }
 
     .cal-card {
-        @apply mt-4 rounded-3xl border border-border bg-card p-3;
+        @apply mt-4 rounded-[20px] border border-hairline bg-white px-2 py-3;
     }
 
     .cal-weekdays {
-        @apply flex-row pb-1.5;
+        @apply flex-row pb-[6px];
     }
 
     .cal-weekday {
-        @apply flex-1 text-center text-xs font-sans-bold text-muted-foreground;
+        @apply flex-1 text-center text-[11px] font-sans text-ink-subtle;
     }
 
     .cal-grid {
@@ -1019,83 +1023,51 @@
     }
 
     .cal-day {
-        @apply h-11.5 items-center justify-center gap-0.75 rounded-[14px];
+        @apply h-[44px] items-center justify-center gap-[3px] rounded-[12px] border border-transparent;
     }
 
     .cal-day-today {
-        @apply border-2 border-accent;
+        @apply border-ink;
     }
 
     .cal-day-selected {
-        @apply bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .cal-day-text {
-        @apply text-sm font-sans-semibold text-primary;
+        @apply text-[15px] font-sans text-ink;
     }
 
     .cal-day-text-strong {
-        @apply font-sans-extrabold;
+        @apply font-sans-semibold;
     }
 
     .cal-day-text-selected {
-        @apply text-background;
+        @apply text-on-ink;
     }
 
     .cal-dots {
-        @apply h-1.5 flex-row gap-0.75;
+        @apply h-[6px] flex-row gap-[3px];
     }
 
     .cal-dot {
-        @apply size-1.5 rounded-full;
+        @apply size-[6px] rounded-full;
     }
 
     .cal-legend {
-        @apply mt-3 flex-row gap-3.5;
+        @apply mt-3 flex-row gap-[14px];
     }
 
     .cal-legend-item {
-        @apply flex-row items-center gap-1.5;
+        @apply flex-row items-center gap-[6px];
     }
 
     .cal-legend-dot {
-        @apply size-2.5 rounded-full;
+        @apply size-[8px] rounded-full;
     }
 
     .cal-legend-text {
-        @apply text-xs font-sans-bold text-primary/80;
-    }
-
-    .cal-agenda {
-        @apply mt-4.5 gap-2.5;
-    }
-
-    .cal-agenda-title {
-        @apply text-lg font-sans-extrabold text-primary;
-    }
-
-    .cal-event {
-        @apply flex-row items-center gap-3 rounded-[18px] border border-border bg-card px-3.5 py-3;
-    }
-
-    .cal-event-bar {
-        @apply w-1.5 self-stretch rounded-full;
-    }
-
-    .cal-event-copy {
-        @apply min-w-0 flex-1;
-    }
-
-    .cal-event-title {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .cal-event-meta {
-        @apply text-sm font-sans-semibold text-muted-foreground;
-    }
-
-    .cal-event-time {
-        @apply text-sm font-sans-extrabold text-primary;
+        @apply text-[12px] font-sans text-ink-muted;
     }
 
     .profile-hero {

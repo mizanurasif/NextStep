@@ -8,7 +8,7 @@ import dayjs from 'dayjs'
 import { useApplications } from '@/lib/applications-store'
 import { icons } from '@/constants/icons'
 import { colors } from '@/constants/theme'
-import { TYPE_META, getCalendarEvents, getMonthGrid, groupEventsByDay } from '@/lib/applications'
+import { TYPE_META, formatDaysAway, getCalendarEvents, getMonthGrid, groupEventsByDay, type CalendarEvent } from '@/lib/applications'
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -31,19 +31,26 @@ const Calendar = () => {
   const agenda = eventsByDay[selected.format('YYYY-MM-DD')] ?? []
   const isSelectedToday = selected.isSame(today, 'day')
 
+  // Deadlines and follow-ups are only on the calendar until you've done them, so a passed one was missed
+  const isMissed = (event: CalendarEvent) =>
+    (event.kind === 'deadline' || event.kind === 'follow_up') && !dayjs(event.date).isAfter(today)
+
   const changeMonth = (step: number) => setMonth((current) => current.add(step, 'month'))
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="px-5 pt-5 pb-30" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerClassName="px-5 pt-[18px] pb-30" showsVerticalScrollIndicator={false}>
         <View className="cal-header">
-          <Text className="cal-month">{month.format('MMMM YYYY')}</Text>
+          {/* Shrinks to stay on one line on small phones */}
+          <Text className="cal-month" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {month.format('MMMM YYYY')}
+          </Text>
           <View className="cal-nav">
-            <Pressable className="detail-back" onPress={() => changeMonth(-1)} accessibilityRole="button" accessibilityLabel="Previous month">
-              <Image source={icons.back} className="size-4.5" tintColor={colors.primary} />
+            <Pressable className="home-icon-button" onPress={() => changeMonth(-1)} accessibilityRole="button" accessibilityLabel="Previous month">
+              <Image source={icons.back} className="size-[18px]" tintColor={colors.ink} />
             </Pressable>
-            <Pressable className="detail-back" onPress={() => changeMonth(1)} accessibilityRole="button" accessibilityLabel="Next month">
-              <Image source={icons.back} className="size-4.5" tintColor={colors.primary} style={{ transform: [{ rotate: '180deg' }] }} />
+            <Pressable className="home-icon-button" onPress={() => changeMonth(1)} accessibilityRole="button" accessibilityLabel="Next month">
+              <Image source={icons.back} className="size-[18px]" tintColor={colors.ink} style={{ transform: [{ rotate: '180deg' }] }} />
             </Pressable>
           </View>
         </View>
@@ -76,8 +83,13 @@ const Calendar = () => {
                       {day.date()}
                     </Text>
                     <View className="cal-dots">
+                      {/* The light type colors on the selected day; the strong ones are hard to see on its dark box */}
                       {dotTypes.map((type) => (
-                        <View key={type} className="cal-dot" style={{ backgroundColor: TYPE_META[type].color }} />
+                        <View
+                          key={type}
+                          className={clsx('cal-dot', isSelected && TYPE_META[type].chipClass)}
+                          style={isSelected ? undefined : { backgroundColor: TYPE_META[type].color }}
+                        />
                       ))}
                     </View>
                   </Pressable>
@@ -96,30 +108,38 @@ const Calendar = () => {
           ))}
         </View>
 
-        <View className="cal-agenda">
-          <Text className="cal-agenda-title">
-            {selected.format('ddd, MMM D')}{isSelectedToday ? ' · Today' : ''}
+        <View className="list-head">
+          <Text className="list-title">
+            {selected.format('dddd, D MMM')}{isSelectedToday ? ' · Today' : ''}
           </Text>
-          {agenda.length > 0 ? (
-            agenda.map((event) => (
+          {agenda.length > 0 && (
+            <Text className="list-action-text">{agenda.length} {agenda.length === 1 ? 'item' : 'items'}</Text>
+          )}
+        </View>
+        {agenda.length > 0 ? (
+          <View className="coming-card">
+            {agenda.map((event, index) => (
               <Pressable
                 key={event.id}
-                className="cal-event"
+                className={clsx('coming-row', index > 0 && 'coming-row-divider')}
                 onPress={() => router.push({ pathname: '/application/[id]', params: { id: event.applicationId } })}
                 accessibilityRole="button"
               >
-                <View className="cal-event-bar" style={{ backgroundColor: TYPE_META[event.type].color }} />
-                <View className="cal-event-copy">
-                  <Text className="cal-event-title" numberOfLines={1}>{event.title}</Text>
-                  <Text className="cal-event-meta" numberOfLines={1}>{event.meta}</Text>
+                <View className="coming-bar" style={{ backgroundColor: TYPE_META[event.type].color }} />
+                <View className="coming-copy">
+                  <Text className="coming-title" numberOfLines={1}>{event.title}</Text>
+                  <Text className="coming-meta" numberOfLines={1}>{event.meta}</Text>
                 </View>
-                <Text className="cal-event-time">{dayjs(event.date).format('h:mm A')}</Text>
+                <View className="coming-when">
+                  <Text className={clsx('coming-day', isMissed(event) && 'coming-missed')}>{dayjs(event.date).format('h:mm A')}</Text>
+                  <Text className={clsx('coming-time', isMissed(event) && 'coming-missed')}>{formatDaysAway(event.date, today)}</Text>
+                </View>
               </Pressable>
-            ))
-          ) : (
-            <Text className="home-empty-state">Nothing due. Tap a day with a dot.</Text>
-          )}
-        </View>
+            ))}
+          </View>
+        ) : (
+          <Text className="home-empty-state">Nothing due. Tap a day with a dot.</Text>
+        )}
       </ScrollView>
     </SafeAreaView>
   )

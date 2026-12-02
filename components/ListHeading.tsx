@@ -1,13 +1,15 @@
 import { View, Text, TouchableOpacity } from 'react-native'
 import React from 'react'
 
-const ListHeading = ({title}: ListHeadingProps) => {
+const ListHeading = ({title, action, onPress}: ListHeadingProps) => {
   return (
     <View className='list-head'>
       <Text className='list-title'>{title}</Text>
-      <TouchableOpacity className='list-action'>
-        <Text className='list-action-text'>View all</Text>
-      </TouchableOpacity>
+      {action && (
+        <TouchableOpacity onPress={onPress} hitSlop={12} accessibilityRole='button'>
+          <Text className='list-action-text'>{action}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   )
 }

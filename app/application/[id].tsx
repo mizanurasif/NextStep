@@ -43,7 +43,7 @@ const ApplicationScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="px-5 pt-5 pb-12" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerClassName="px-5 pt-3 pb-12" showsVerticalScrollIndicator={false}>
         {!application ? (
           <View>
             <DetailTopBar type="job" />

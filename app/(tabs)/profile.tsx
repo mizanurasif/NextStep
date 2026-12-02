@@ -1,45 +1,56 @@
-import { View, Text, Pressable, ScrollView } from 'react-native'
+import { useState } from 'react'
+import { View, Text, Pressable, ScrollView, Switch, Alert, Linking } from 'react-native'
 import {styled} from 'nativewind';
 import { SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { signOut } from "firebase/auth";
 import clsx from 'clsx';
 import { auth } from "@/lib/firebase";
+import { colors } from '@/constants/theme';
 import { useAuth } from "@/lib/auth-context";
 import { useApplications } from '@/lib/applications-store';
-import { FOLLOW_UP_DAYS, getInitials, getProfileStats } from '@/lib/applications';
+import { useSettings } from '@/lib/settings';
+import { ensureAlarmPermissions } from '@/lib/alarms';
+import { getInitials, getProfileStats } from '@/lib/applications';
+import { DEFAULT_REMINDER_OPTIONS } from '@/lib/reminders';
+import AiKeySettings from '@/components/AiKeySettings';
 
 const SafeAreaView = styled(RNSafeAreaView);
 const StyledImage = styled(Image);
 
-const PROVIDER_LABELS: Record<string, string> = {
-  'google.com': 'Google',
-  password: 'email and password',
-};
+const SWITCHES = [
+  { key: 'notifications', label: 'Notifications', icon: 'notifications-outline' },
+  { key: 'alarms', label: 'Alarms', icon: 'alarm-outline' },
+] as const;
 
 const Profile = () => {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, name } = useAuth();
   const { applications } = useApplications();
+  const { settings, loading, changeSettings, permitted, askPermission } = useSettings();
+  const [reminderOpen, setReminderOpen] = useState(false);
   const stats = getProfileStats(applications);
 
-  const email = user?.email ?? '';
-  // Email sign-ups have no display name, so fall back to the part before the @
-  const name = user?.displayName || email.split('@')[0] || 'You';
-  const providerId = user?.providerData[0]?.providerId ?? 'password';
-
   const statTiles = [
-    { value: String(stats.jobsApplied), label: 'Jobs applied', chipClass: 'bg-job' },
-    { value: String(stats.interviews), label: 'Interviews', chipClass: 'bg-university' },
-    { value: `${stats.professorsReplied}/${stats.professorsEmailed}`, label: 'Prof replies', chipClass: 'bg-professor' },
+    { value: stats.active, label: 'Active' },
+    { value: stats.submitted, label: 'Submitted' },
+    { value: stats.offers, label: 'Offers', isGood: true },
   ];
 
-  const settings = [
-    { title: 'Deadline alert', detail: 'When a deadline passes', pill: 'Always' },
-    { title: 'Follow-up nudge', detail: 'When a professor has not replied', pill: `${FOLLOW_UP_DAYS} days` },
-    { title: 'Account', detail: `Signed in with ${PROVIDER_LABELS[providerId] ?? providerId}`, pill: 'Firebase' },
-  ];
+  // Turning one on needs the phone's permission; once the user has refused it, only the phone's settings can change it
+  const toggle = async (key: 'notifications' | 'alarms', on: boolean) => {
+    if (on && !(await askPermission())) {
+      Alert.alert('Notifications are blocked', "Allow notifications for this app in your phone's settings, then turn this on.", [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Open settings', onPress: () => Linking.openSettings() },
+      ]);
+      return;
+    }
+    changeSettings({ [key]: on });
+    if (on && key === 'alarms') ensureAlarmPermissions();
+  }
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -48,8 +59,8 @@ const Profile = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <ScrollView contentContainerClassName="px-5 pt-5 pb-30" showsVerticalScrollIndicator={false}>
-        <Text className="apps-title">Profile</Text>
+      <ScrollView contentContainerClassName="px-5 pb-30" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        <Text className="profile-title" accessibilityRole="header">My profile</Text>
 
         <View className="profile-hero">
           <View className="profile-avatar">
@@ -59,36 +70,88 @@ const Profile = () => {
               <Text className="profile-avatar-text">{getInitials(name)}</Text>
             )}
           </View>
-          <Text className="profile-name">{name}</Text>
-          {!!email && <Text className="profile-email">{email}</Text>}
+          <View className="min-w-0 flex-1">
+            <Text className="profile-name" numberOfLines={1}>{name}</Text>
+            {!!user?.email && <Text className="profile-email" numberOfLines={1}>{user.email}</Text>}
+          </View>
         </View>
 
         <View className="profile-stats">
-          {statTiles.map((tile) => (
-            <View key={tile.label} className={clsx('profile-stat', tile.chipClass)}>
-              <Text className="profile-stat-value">{tile.value}</Text>
+          {statTiles.map((tile, index) => (
+            <View key={tile.label} className={clsx('profile-stat', index > 0 && 'profile-stat-divider')}>
               <Text className="profile-stat-label">{tile.label}</Text>
+              <Text className={clsx('profile-stat-value', tile.isGood && 'profile-stat-value-good')}>{tile.value}</Text>
             </View>
           ))}
         </View>
 
+        <Text className="section-title" accessibilityRole="header">Settings</Text>
         <View className="settings-card">
-          {settings.map((row, index) => (
-            <View key={row.title} className={clsx('settings-row', index < settings.length - 1 && 'settings-row-divider')}>
-              <View className="settings-copy">
-                <Text className="settings-title">{row.title}</Text>
-                <Text className="settings-detail">{row.detail}</Text>
-              </View>
-              <View className="settings-pill">
-                <Text className="settings-pill-text">{row.pill}</Text>
-              </View>
+          {SWITCHES.map((row, index) => (
+            <View key={row.key} className={clsx('settings-row', index > 0 && 'settings-divider')}>
+              <Ionicons name={row.icon} size={18} color={colors.ink} />
+              <Text className="settings-label">{row.label}</Text>
+              <Switch
+                // Off while the phone blocks notifications, since nothing can go off then
+                value={settings[row.key] && permitted}
+                onValueChange={(on) => toggle(row.key, on)}
+                disabled={loading}
+                trackColor={{ true: colors.pineStrong, false: colors.hairline }}
+                thumbColor="#ffffff"
+                accessibilityLabel={row.label}
+              />
             </View>
           ))}
+
+          <View className="settings-divider">
+            <Pressable
+              className="settings-row"
+              onPress={() => setReminderOpen(!reminderOpen)}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: reminderOpen }}
+            >
+              <Ionicons name="time-outline" size={18} color={colors.ink} />
+              <Text className="settings-label">Default reminder</Text>
+              <Text className="settings-value">
+                {DEFAULT_REMINDER_OPTIONS.find((option) => option.key === settings.defaultReminder)?.label}
+              </Text>
+            </Pressable>
+            {reminderOpen && (
+              <View className="settings-panel">
+                <Text className="form-helper">Picked for you when you add a deadline to a new application.</Text>
+                <View className="reminder-row" accessibilityRole="radiogroup">
+                  {DEFAULT_REMINDER_OPTIONS.map((option) => {
+                    const isPicked = option.key === settings.defaultReminder;
+                    return (
+                      <Pressable
+                        key={option.key}
+                        className={clsx('filter-chip', isPicked && 'filter-chip-active')}
+                        onPress={() => {
+                          changeSettings({ defaultReminder: option.key });
+                          setReminderOpen(false);
+                        }}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isPicked }}
+                      >
+                        <Text className={clsx('filter-chip-text', isPicked && 'filter-chip-text-active')}>{option.label}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            )}
+          </View>
+
+          <AiKeySettings />
         </View>
 
-        <Pressable className="sign-out-button" onPress={handleSignOut} accessibilityRole="button">
-          <Text className="sign-out-text">Sign out</Text>
-        </Pressable>
+        <View className="settings-card mt-3">
+          <Pressable className="settings-row" onPress={handleSignOut} accessibilityRole="button">
+            <Ionicons name="log-out-outline" size={18} color={colors.urgentStrong} />
+            <Text className="settings-sign-out">Sign out</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   )

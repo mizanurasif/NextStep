@@ -5,7 +5,7 @@
 @import "nativewind/theme";
 
 @theme {
-    --color-background: #fff9e3;
+    --color-background: #f4f5f2;
     --color-foreground: #081126;
     --color-card: #fff8e7;
     --color-muted: #f6eecf;
@@ -20,9 +20,20 @@
     --color-university: #e8def8;
     --color-professor: #b8e8d0;
     --color-urgent: #a8431c;
+    --color-urgent-strong: #b4532a;
     --color-job-strong: #3b78a8;
     --color-university-strong: #7a55b8;
     --color-professor-strong: #2f8a5f;
+    --color-ink: #16201b;
+    --color-ink-muted: #5f6b64;
+    --color-ink-subtle: #a2aba5;
+    --color-hairline: #dfe3de;
+    --color-on-ink: #f4f5f2;
+    --color-pine: #1f3a2f;
+    --color-on-pine: #eef2ec;
+    --color-mint: #9fd3b5;
+    --color-pine-strong: #1f5c45;
+    --color-pine-soft: #e7eddd;
 
     --spacing-0: 0px;
     --spacing-1: 4px;
@@ -53,36 +64,28 @@
 }
 
 @layer components {
-    .tabs-icon {
-        @apply size-12 items-center justify-center;
-    }
-
-    .tabs-pill {
-        @apply size-12 items-center justify-center rounded-full bg-transparent;
-    }
-
-    .tabs-active {
-        @apply bg-accent;
-    }
-
     .tabs-glyph {
-        @apply size-6;
+        @apply size-[22px];
     }
 
-    .home-avatar-initials {
-        @apply size-14 items-center justify-center rounded-full bg-university;
+    .tabs-label {
+        @apply mt-1 text-[11px] leading-[14px] font-sans text-ink-subtle;
     }
 
-    .home-avatar-text {
-        @apply text-lg font-sans-extrabold text-primary;
+    .tabs-label-active {
+        @apply mt-1 text-[11px] leading-[14px] font-sans-semibold text-ink;
+    }
+
+    .tabs-add {
+        @apply size-[50px] items-center justify-center rounded-[17px] bg-ink;
+    }
+
+    .home-date {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-ink-muted;
     }
 
     .home-greeting {
-        @apply ml-3 text-sm font-sans-semibold text-muted-foreground;
-    }
-
-    .home-name {
-        @apply ml-3 text-2xl font-sans-extrabold text-primary;
+        @apply mt-[3px] text-[25px] font-sans-semibold tracking-[-0.5px] text-ink;
     }
 
     .home-actions {
@@ -90,159 +93,218 @@
     }
 
     .home-icon-button {
-        @apply size-11 items-center justify-center rounded-full border border-black/15;
+        @apply size-10 items-center justify-center rounded-full border border-hairline bg-white;
     }
 
-    .home-icon-button-primary {
-        @apply size-11 items-center justify-center rounded-full bg-primary;
+    .home-bell-dot {
+        @apply absolute right-[10px] top-[9px] size-[8px] rounded-full border border-white bg-urgent-strong;
     }
 
-    .home-icon-dot {
-        @apply absolute right-2.5 top-2 size-2 rounded-full bg-accent;
+    .attention-card {
+        @apply mt-5 rounded-tl-lg rounded-tr-4xl rounded-br-lg rounded-bl-4xl bg-pine p-6;
     }
 
-    .home-summary-card {
-        @apply mt-5 gap-3.5 rounded-tl-lg rounded-tr-4xl rounded-br-lg rounded-bl-4xl bg-accent p-6;
+    .attention-head {
+        @apply flex-row items-center justify-between;
     }
 
-    .home-summary-label {
-        @apply text-base font-sans-bold text-primary;
+    .attention-label {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-on-pine/60;
     }
 
-    .home-summary-row {
-        @apply flex-row items-end justify-between;
+    .attention-action {
+        @apply text-[13px] font-sans text-on-pine/60;
     }
 
-    .home-summary-count {
-        @apply text-4xl font-sans-extrabold text-primary;
+    .attention-row {
+        @apply flex-row items-center gap-3 pt-[14px];
     }
 
-    .home-summary-caption {
-        @apply text-base font-sans-bold text-primary;
+    .attention-bar {
+        @apply h-[38px] w-1 rounded-full;
     }
 
-    .home-summary-meta {
-        @apply text-right text-sm font-sans-semibold text-primary;
+    .attention-copy {
+        @apply min-w-0 flex-1 gap-[3px];
     }
 
-    .home-progress-track {
-        @apply h-2 overflow-hidden rounded-full bg-primary/20;
+    .attention-title {
+        @apply text-[15px] font-sans-semibold text-on-pine;
     }
 
-    .home-progress-fill {
-        @apply h-2 rounded-full bg-primary;
+    .attention-meta {
+        @apply text-[13px] font-sans text-on-pine/60;
     }
 
-    .home-progress-text {
-        @apply text-xs font-sans-semibold text-primary;
+    .attention-late {
+        @apply text-[12px] font-sans-medium text-on-pine;
     }
 
-    .home-section-meta {
-        @apply text-sm font-sans-bold text-muted-foreground;
+    .welcome-title {
+        @apply text-[19px] font-sans-semibold tracking-[-0.19px] text-on-pine;
+    }
+
+    .welcome-text {
+        @apply mt-1 text-[13.5px] font-sans text-on-pine/60;
+    }
+
+    .welcome-button {
+        @apply mt-4 self-start rounded-full bg-on-pine px-5 py-3;
+    }
+
+    .welcome-button-text {
+        @apply text-[14px] font-sans-semibold text-ink;
     }
 
     .type-chip {
-        @apply rounded-full px-2.5 py-1;
+        @apply rounded-[7px] px-[10px] py-[5px];
     }
 
     .type-chip-text {
-        @apply text-xs font-sans-bold text-primary;
+        @apply text-[12px] font-sans-medium text-ink;
     }
 
-    .due-card {
-        @apply mr-3 w-44 gap-2.5 rounded-2xl border border-border bg-card p-3.5;
+    /* Needs a background so the list is hidden when it scrolls under */
+    .home-sticky {
+        @apply bg-background;
     }
 
-    .due-card-top {
-        @apply flex-row items-center justify-between;
+    /* Figma sizes on Home are in px: 1rem is 14px here, so text-base, py-3.5 etc. come out smaller */
+    .week-row {
+        @apply flex-row gap-1;
     }
 
-    .due-card-left {
-        @apply text-xs font-sans-bold text-urgent;
+    .week-day {
+        @apply min-h-[72px] flex-1 items-center gap-[6px] rounded-[14px] border border-transparent pb-2 pt-[9px];
     }
 
-    .due-card-title {
-        @apply text-base font-sans-extrabold text-primary;
+    .week-day-today {
+        @apply border-hairline bg-white;
     }
 
-    .due-card-org {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+    .week-day-selected {
+        @apply border-ink bg-ink;
     }
 
-    .reply-row {
-        @apply flex-row items-center gap-3 rounded-2xl border border-border p-3;
+    .week-day-name {
+        @apply text-[11px] font-sans text-ink-muted;
     }
 
-    .reply-icon {
-        @apply size-11 items-center justify-center rounded-xl;
+    .week-day-number {
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
-    .reply-copy {
-        @apply min-w-0 flex-1;
+    .week-day-text-selected {
+        @apply text-on-ink;
     }
 
-    .reply-name {
-        @apply text-base font-sans-extrabold text-primary;
+    .week-dots {
+        @apply h-[6px] flex-row gap-[3px];
     }
 
-    .reply-meta {
-        @apply text-xs font-sans-semibold text-muted-foreground;
+    .week-dot {
+        @apply size-[6px] rounded-full;
     }
 
-    .reply-pill {
-        @apply rounded-full bg-muted px-2.5 py-1.5;
+    .coming-card {
+        @apply overflow-hidden rounded-[20px] border border-hairline bg-white;
     }
 
-    .reply-pill-urgent {
-        @apply bg-accent;
+    .coming-row {
+        @apply flex-row items-center gap-3 px-[15px] py-[14px];
     }
 
-    .reply-pill-text {
-        @apply text-xs font-sans-bold text-primary;
+    .coming-row-divider {
+        @apply border-t border-hairline;
     }
 
-    .apps-header {
-        @apply flex-row items-center justify-between;
+    .coming-bar {
+        @apply h-[38px] w-1 rounded-full;
     }
 
-    .apps-title {
-        @apply text-3xl font-sans-extrabold text-primary;
+    .coming-copy {
+        @apply min-w-0 flex-1 gap-[3px];
     }
 
-    .apps-subtitle {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+    .coming-title {
+        @apply text-[15px] font-sans-semibold text-ink;
+    }
+
+    .coming-meta {
+        @apply text-[13px] font-sans text-ink-muted;
+    }
+
+    .coming-when {
+        @apply items-end gap-[2px];
+    }
+
+    .coming-day {
+        @apply text-[14px] font-sans-medium text-ink;
+    }
+
+    .coming-day-urgent {
+        @apply text-urgent;
+    }
+
+    .coming-time {
+        @apply text-[12px] font-sans text-ink-muted;
+    }
+
+    .coming-missed {
+        @apply text-destructive;
+    }
+
+    .page-title {
+        @apply mx-5 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
     .search-box {
-        @apply mt-4 h-13 flex-row items-center gap-2.5 rounded-2xl border border-border bg-card px-4;
+        @apply mx-5 mt-6 h-[46px] flex-row items-center gap-[10px] rounded-[14px] border border-hairline bg-white px-[14px];
     }
 
     .search-input {
-        @apply flex-1 text-base font-sans-medium text-primary;
+        @apply h-full flex-1 p-0 text-[15px] font-sans text-ink;
     }
 
+    /* grow-0 and shrink-0 keep the row at the height of its buttons next to the long list */
     .filter-row {
-        @apply mt-3.5 flex-row gap-2;
+        @apply mt-[14px] shrink-0 grow-0;
     }
 
     .filter-chip {
-        @apply h-10 justify-center rounded-full border border-black/15 px-3.5;
+        @apply h-[35px] justify-center rounded-full border border-hairline bg-white px-3;
     }
 
     .filter-chip-active {
-        @apply border-primary bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .filter-chip-text {
-        @apply text-sm font-sans-bold text-primary;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .filter-chip-text-active {
-        @apply text-background;
+        @apply font-sans-medium text-on-ink;
+    }
+
+    .filter-chip-count {
+        @apply text-ink-muted/60;
+    }
+
+    .filter-chip-count-active {
+        @apply text-on-ink/60;
+    }
+
+    .app-group {
+        @apply flex-row justify-between px-[2px] pb-[9px] pt-5;
+    }
+
+    .app-group-text {
+        @apply text-[11.5px] font-sans uppercase tracking-[0.92px] text-ink-muted;
     }
 
     .app-card {
-        @apply flex-row gap-3 rounded-2xl border border-border bg-card p-3.5;
+        @apply flex-row items-center gap-3 rounded-[20px] border border-hairline bg-white px-[15px] py-[14px];
     }
 
     .app-card-icon {
@@ -250,333 +312,391 @@
     }
 
     .app-card-body {
-        @apply min-w-0 flex-1 gap-0.5;
+        @apply min-w-0 flex-1;
     }
 
     .app-card-title {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply text-[15px] font-sans-semibold text-ink;
     }
 
     .app-card-org {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply mt-[2px] text-[13px] font-sans text-ink-muted;
     }
 
-    .app-card-footer {
-        @apply mt-2 flex-row items-center justify-between;
+    .app-card-steps {
+        @apply mt-[7px] flex-row gap-1;
     }
 
-    .stage-pill {
-        @apply rounded-full px-2.5 py-1;
+    .app-card-step {
+        @apply h-1 w-4 rounded-full bg-hairline;
     }
 
-    .stage-pill-text {
-        @apply text-xs font-sans-bold;
+    .app-card-side {
+        @apply items-end gap-[3px];
+    }
+
+    .app-card-stage {
+        @apply text-[13.5px] font-sans-medium text-ink;
     }
 
     .app-card-date {
-        @apply flex-row items-center gap-1;
+        @apply text-[12px] font-sans text-ink-muted;
     }
 
-    .app-card-date-text {
-        @apply text-xs font-sans-bold text-muted-foreground;
-    }
-
-    .app-card-date-urgent {
-        @apply text-urgent;
+    .app-card-date-missed {
+        @apply text-destructive;
     }
 
     .detail-topbar {
         @apply flex-row items-center justify-between;
     }
 
-    .detail-back {
-        @apply size-11 items-center justify-center rounded-full border border-black/15;
-    }
-
     .detail-title {
-        @apply mt-4 text-3xl font-sans-extrabold text-primary;
+        @apply mt-[18px] text-[27px] font-sans-semibold tracking-[-0.675px] text-ink;
     }
 
     .detail-subtitle {
-        @apply mt-1 text-base font-sans-semibold text-muted-foreground;
+        @apply mt-[6px] text-[14.5px] font-sans text-ink-muted;
     }
 
     .key-card {
-        @apply mt-4 flex-row items-center justify-between rounded-tl-lg rounded-tr-3xl rounded-br-lg rounded-bl-3xl bg-primary px-5 py-4;
+        @apply mt-[18px] rounded-[24px] bg-pine px-[18px] pb-4 pt-[18px];
     }
 
-    .key-card-label {
-        @apply text-sm font-sans-semibold text-background/80;
+    .key-card-main {
+        @apply mt-3 flex-row items-start justify-between gap-3;
     }
 
     .key-card-value {
-        @apply text-lg font-sans-extrabold text-background;
+        @apply text-[19px] font-sans-semibold tracking-[-0.19px] text-on-pine;
     }
 
-    .key-card-badge {
-        @apply items-center rounded-2xl bg-accent px-3 py-2;
+    .key-card-time {
+        @apply mt-1 text-[13.5px] font-sans text-on-pine/65;
     }
 
-    .key-card-badge-number {
-        @apply text-2xl font-sans-extrabold text-primary;
+    .key-card-number {
+        @apply text-[34px] font-sans-medium tracking-[-1.2px] text-on-pine;
     }
 
-    .key-card-badge-unit {
-        @apply text-xs font-sans-bold text-primary;
+    .key-card-number-long {
+        @apply text-[19px] tracking-[-0.19px];
+    }
+
+    .key-card-unit {
+        @apply text-[11px] font-sans uppercase tracking-[0.88px] text-on-pine/60;
+    }
+
+    .key-card-steps {
+        @apply mt-3 h-[22px] flex-row items-center;
+    }
+
+    .key-card-line {
+        @apply h-[2px] flex-1 bg-on-pine/22;
+    }
+
+    .key-card-line-done {
+        @apply bg-mint;
+    }
+
+    .key-card-dot {
+        @apply size-[10px] rounded-full border border-on-pine/35;
+    }
+
+    .key-card-dot-done {
+        @apply border-mint bg-mint;
+    }
+
+    .key-card-dot-ring {
+        @apply size-[22px] items-center justify-center rounded-full bg-mint/30;
+    }
+
+    .key-card-dot-current {
+        @apply size-[14px] rounded-full bg-mint;
+    }
+
+    .key-card-labels {
+        @apply mt-[5px] flex-row justify-between gap-1;
+    }
+
+    .key-card-label {
+        @apply shrink text-[10.5px] font-sans uppercase tracking-[0.42px] text-on-pine/60;
+    }
+
+    .key-card-action {
+        @apply mt-4 items-center rounded-full bg-on-pine px-5 py-3;
+    }
+
+    .key-card-action-text {
+        @apply text-[14px] font-sans-semibold text-ink;
+    }
+
+    .notif-row {
+        @apply flex-row items-center gap-3 rounded-[18px] border border-hairline bg-white px-[15px] py-[14px];
+    }
+
+    /* Behind a row while it is swiped */
+    .notif-delete {
+        @apply w-full justify-center rounded-[18px] bg-destructive px-5;
+    }
+
+    .notif-off {
+        @apply mt-2 flex-row items-center gap-3 rounded-[18px] bg-pine-soft px-[15px] py-[14px];
+    }
+
+    .notif-off-text {
+        @apply flex-1 text-[14px] font-sans text-ink;
+    }
+
+    .notif-empty {
+        @apply flex-1 items-center justify-center gap-[6px] px-6 pb-20;
+    }
+
+    .notif-empty-title {
+        @apply text-[16px] font-sans-semibold text-ink;
+    }
+
+    .notif-empty-text {
+        @apply text-center text-[14px] font-sans text-ink-muted;
+    }
+
+    .alarm-time {
+        @apply mt-[14px] text-[84px] leading-[84px] font-sans-medium tracking-[-4.2px] text-on-pine;
+    }
+
+    .alarm-card {
+        @apply mt-14 w-full rounded-[24px] border border-on-pine/14 bg-on-pine/8 p-5;
+    }
+
+    .alarm-chips {
+        @apply flex-row flex-wrap gap-[6px];
+    }
+
+    .alarm-chip {
+        @apply rounded-[7px] bg-on-pine/12 px-2 py-1;
+    }
+
+    .alarm-chip-text {
+        @apply text-[12px] font-sans-medium text-on-pine;
+    }
+
+    .alarm-chip-due {
+        @apply rounded-[7px] bg-urgent-strong px-2 py-1;
+    }
+
+    .alarm-chip-due-text {
+        @apply text-[12px] font-sans-medium text-white;
+    }
+
+    .alarm-title {
+        @apply mt-3 text-[22px] font-sans-semibold tracking-[-0.44px] text-on-pine;
+    }
+
+    .alarm-subtitle {
+        @apply mb-1 mt-[5px] text-[14.5px] font-sans text-on-pine/70;
+    }
+
+    .alarm-actions {
+        @apply mt-auto w-full gap-3;
+    }
+
+    .alarm-open {
+        @apply h-[54px] items-center justify-center rounded-[16px] bg-on-pine;
+    }
+
+    .alarm-open-text {
+        @apply text-[16px] font-sans-semibold text-pine;
+    }
+
+    .alarm-stop {
+        @apply h-[54px] items-center justify-center rounded-[16px] border border-on-pine/25;
+    }
+
+    .alarm-stop-text {
+        @apply text-[16px] font-sans-semibold text-on-pine;
+    }
+
+    .alarm-snooze {
+        @apply items-center pt-1;
+    }
+
+    .alarm-snooze-text {
+        @apply text-[13.5px] font-sans text-on-pine/60;
     }
 
     .section-title {
-        @apply mb-2.5 mt-6 text-base font-sans-extrabold text-primary;
-    }
-
-    .stepper {
-        @apply flex-row;
-    }
-
-    .step {
-        @apply flex-1 items-center gap-1.5;
-    }
-
-    .step-dot {
-        @apply size-8 items-center justify-center rounded-full border-2;
-    }
-
-    .step-dot-done {
-        @apply border-primary bg-primary;
-    }
-
-    .step-dot-current {
-        @apply border-primary bg-accent;
-    }
-
-    .step-dot-todo {
-        @apply border-black/25;
-    }
-
-    .step-dot-failed {
-        @apply border-black/25 bg-muted;
-    }
-
-    .step-dot-text {
-        @apply text-xs font-sans-extrabold text-primary;
-    }
-
-    .step-dot-text-done {
-        @apply text-background;
-    }
-
-    .step-label {
-        @apply text-xs font-sans-bold text-primary;
-    }
-
-    .step-label-todo {
-        @apply text-muted-foreground;
-    }
-
-    .detail-actions {
-        @apply mt-5 flex-row gap-2.5;
-    }
-
-    .action-primary {
-        @apply h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-accent;
-    }
-
-    .action-primary-text {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .action-secondary {
-        @apply h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-primary;
-    }
-
-    .action-secondary-text {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply mb-[10px] mt-[26px] text-[16px] font-sans-semibold text-ink;
     }
 
     .info-card {
-        @apply rounded-2xl border border-border bg-card px-4;
+        @apply rounded-[18px] border border-hairline bg-white px-[15px];
     }
 
     .info-row {
-        @apply flex-row items-center justify-between gap-3 py-3;
+        @apply flex-row items-center justify-between gap-3 py-[13px];
     }
 
     .info-row-divider {
-        @apply border-b border-border;
+        @apply border-b border-hairline;
     }
 
     .info-label {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .info-value {
-        @apply flex-1 text-right text-sm font-sans-bold text-primary;
+        @apply flex-1 text-right text-[14px] font-sans-medium text-ink;
     }
 
-    .event-card {
-        @apply flex-row items-center gap-3 rounded-2xl border border-border bg-card p-3.5;
-    }
-
-    .date-tile {
-        @apply size-12 items-center justify-center rounded-xl bg-muted;
-    }
-
-    .date-tile-month {
-        @apply text-[10px] font-sans-extrabold text-urgent;
-    }
-
-    .date-tile-day {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .event-title {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .event-meta {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+    .info-value-link {
+        @apply text-pine-strong;
     }
 
     .reminder-row {
         @apply flex-row flex-wrap gap-2;
     }
 
-    .reminder-chip {
-        @apply h-10 justify-center rounded-full border border-black/20 px-3.5;
-    }
-
-    .reminder-chip-on {
-        @apply border-accent bg-accent;
-    }
-
-    .reminder-chip-text {
-        @apply text-sm font-sans-bold text-primary;
-    }
-
     .timeline-item {
-        @apply flex-row gap-3;
+        @apply flex-row gap-[14px];
     }
 
     .timeline-rail {
-        @apply w-3.5 items-center;
+        @apply w-[20px] items-center;
     }
 
     .timeline-dot {
-        @apply mt-1 size-3.5 rounded-full border-2 border-primary bg-primary;
+        @apply size-[20px] items-center justify-center rounded-full;
     }
 
     .timeline-line {
-        @apply min-h-6 w-0.5 flex-1 bg-black/20;
+        @apply w-[2px] flex-1;
     }
 
     .timeline-body {
-        @apply flex-1 pb-4;
-    }
-
-    .timeline-date {
-        @apply text-xs font-sans-bold text-muted-foreground;
+        @apply min-w-0 flex-1 gap-[3px];
     }
 
     .timeline-title {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply text-[15px] font-sans-semibold text-ink;
     }
 
-    .timeline-detail {
-        @apply text-sm font-sans-medium text-primary/80;
+    .timeline-date {
+        @apply mt-[2px] text-[12px] font-sans text-ink-muted;
+    }
+
+    .notes-card {
+        @apply rounded-[18px] border border-hairline bg-white px-[15px] py-[14px];
     }
 
     .notes-text {
         /* No leading-* here: this NativeWind version turns it into a huge gap between lines.
            The line height is set on the Text in DetailParts instead */
-        @apply text-sm font-sans-medium text-primary/80;
+        @apply text-[14px] font-sans text-ink-muted;
+    }
+
+    .notes-more {
+        @apply text-[13px] font-sans-medium text-pine-strong;
     }
 
     .doc-row {
-        @apply flex-row items-center gap-3 py-2.5;
+        @apply flex-row items-center gap-3 py-[11px];
     }
 
     .doc-check {
-        @apply size-6 items-center justify-center rounded-md border-2 border-primary;
+        @apply size-[20px] items-center justify-center rounded-[6px] border border-ink-subtle;
     }
 
     .doc-check-done {
-        @apply bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .doc-check-mark {
-        @apply text-xs font-sans-extrabold text-background;
+        @apply text-[11px] font-sans-semibold text-on-ink;
     }
 
     .doc-name {
-        @apply flex-1 text-sm font-sans-semibold text-primary;
+        @apply flex-1 text-[14px] font-sans-medium text-ink;
     }
 
     .doc-name-done {
-        @apply text-muted-foreground line-through;
+        @apply text-ink-muted line-through;
     }
 
-    .prof-header {
-        @apply mt-4 flex-row items-center gap-3.5;
+    .form-header {
+        @apply flex-row items-center justify-between px-5 pb-3 pt-4;
     }
 
-    .prof-avatar {
-        @apply size-15 items-center justify-center rounded-full bg-professor;
+    .form-header-side {
+        @apply w-[72px];
     }
 
-    .prof-avatar-text {
-        @apply text-xl font-sans-extrabold text-primary;
+    .form-cancel {
+        @apply text-[15px] font-sans text-ink-muted;
     }
 
-    .prof-email {
-        @apply text-sm font-sans-bold text-urgent;
+    .form-title {
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
-    .status-card {
-        @apply mt-4 gap-3 rounded-tl-lg rounded-tr-3xl rounded-br-lg rounded-bl-3xl p-5;
+    .form-field {
+        @apply gap-[7px];
     }
 
-    .status-head {
-        @apply flex-row items-center justify-between gap-2;
+    .form-label {
+        @apply text-[13px] font-sans-medium text-ink-muted;
     }
 
-    .status-title {
-        @apply flex-1 text-lg font-sans-extrabold text-primary;
+    .form-input {
+        @apply min-h-[52px] rounded-[14px] border border-hairline bg-white px-4 py-[14px] text-[15px] font-sans text-ink;
     }
 
-    .status-badge {
-        @apply rounded-full bg-primary px-2.5 py-1;
+    .form-input:focus {
+        @apply border-ink;
     }
 
-    .status-badge-text {
-        @apply text-xs font-sans-extrabold text-background;
+    .form-helper {
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
-    .status-text {
-        @apply text-sm font-sans-semibold text-primary;
+    .circular-card {
+        @apply flex-row items-center gap-3 rounded-[16px] bg-pine-soft px-[15px] py-[13px];
     }
 
-    .status-action {
-        @apply h-11 flex-1 items-center justify-center rounded-2xl bg-primary;
+    .circular-title {
+        @apply text-[14.5px] font-sans-semibold text-ink;
     }
 
-    .status-action-text {
-        @apply text-sm font-sans-extrabold text-background;
+    .circular-text {
+        @apply mt-[2px] text-[12.5px] font-sans text-ink-muted;
+    }
+
+    .type-picker {
+        @apply flex-row rounded-[14px] border border-hairline bg-white p-1;
     }
 
     .type-option {
-        @apply h-16 flex-1 items-center justify-center gap-1 rounded-2xl border-2 border-black/15;
+        @apply h-[40px] flex-1 items-center justify-center rounded-[10px];
     }
 
     .type-option-active {
-        @apply border-primary;
+        @apply bg-ink;
     }
 
     .type-option-text {
-        @apply text-sm font-sans-extrabold text-primary;
+        @apply text-[14px] font-sans text-ink-muted;
+    }
+
+    .type-option-text-active {
+        @apply font-sans-semibold text-on-ink;
     }
 
     .date-field {
-        @apply h-13 justify-center rounded-2xl border border-border bg-card px-4;
+        @apply h-[52px] flex-row items-center justify-between gap-2 rounded-[14px] border border-hairline bg-white px-4;
+    }
+
+    /* After .form-input and .date-field, so its red border wins */
+    .form-input-error {
+        @apply border-destructive;
     }
 
     .date-field-ios {
@@ -584,39 +704,111 @@
     }
 
     .date-field-text {
-        @apply text-base font-sans-semibold text-primary;
+        @apply shrink text-[15px] font-sans text-ink;
     }
 
-    .toggle-row {
-        @apply flex-row items-center justify-between;
+    .date-field-empty {
+        @apply text-ink-subtle;
     }
 
-    .toggle-label {
-        @apply flex-1 text-sm font-sans-bold text-primary;
+    .remind-head {
+        @apply flex-row items-center gap-3;
+    }
+
+    .remind-title {
+        @apply text-[15px] font-sans-medium text-ink;
+    }
+
+    .remind-card {
+        @apply overflow-hidden rounded-[14px] border border-hairline bg-white;
+    }
+
+    .remind-row {
+        @apply flex-row items-center pr-3;
+    }
+
+    .remind-row-divider {
+        @apply border-t border-hairline;
+    }
+
+    .remind-pick {
+        @apply min-h-[52px] flex-1 flex-row items-center gap-3 py-[10px] pl-[14px];
+    }
+
+    .remind-label {
+        @apply text-[15px] font-sans-medium text-ink;
+    }
+
+    .remind-add {
+        @apply text-[15px] font-sans text-ink-muted;
+    }
+
+    .remind-bell {
+        @apply size-[40px] items-center justify-center rounded-full border border-hairline;
+    }
+
+    .remind-bell-on {
+        @apply border-ink bg-ink;
+    }
+
+    .remind-draft {
+        @apply gap-[10px] p-[14px];
+    }
+
+    .form-save {
+        @apply items-center rounded-[14px] bg-ink py-4;
+    }
+
+    .form-save-disabled {
+        @apply bg-ink/45;
+    }
+
+    .form-save-text {
+        @apply text-[16px] font-sans-semibold text-on-ink;
     }
 
     .form-footer {
         @apply border-t border-border px-5 pb-4 pt-3;
     }
 
+    .ask-header {
+        @apply flex-row items-center justify-between gap-3 px-5 py-3;
+    }
+
+    .ask-title {
+        @apply text-[16px] font-sans-semibold text-ink;
+    }
+
+    .ask-helper {
+        @apply text-sm font-sans-medium text-ink-muted;
+    }
+
+    .ask-chip {
+        @apply h-10 justify-center rounded-full border border-hairline bg-white px-3.5;
+    }
+
+    .ask-chip-text {
+        @apply text-sm font-sans-bold text-ink;
+    }
+
+    .ask-footer {
+        @apply flex-row items-end gap-2 border-t border-hairline px-5 pb-4 pt-3;
+    }
+
+    .ask-input {
+        @apply max-h-32 flex-1 rounded-2xl border border-hairline bg-white px-4 py-4 text-base font-sans-medium text-ink;
+    }
+
+    .ask-send {
+        @apply h-14 justify-center rounded-full bg-pine-strong px-3.5;
+    }
+
+    .ask-send-text {
+        @apply text-sm font-sans-bold text-white;
+    }
+
     .home-header {
-        @apply mb-2.5 flex-row items-center justify-between;
-    }
-
-    .home-user {
-        @apply flex-row items-center;
-    }
-
-    .home-avatar {
-        @apply size-16 rounded-full;
-    }
-
-    .home-user-name {
-        @apply ml-4 text-2xl font-sans-bold text-primary;
-    }
-
-    .home-add-icon {
-        @apply size-12;
+        @apply flex-row items-center justify-between gap-3;
     }
 
     .home-balance-card {
@@ -640,19 +832,15 @@
     }
 
     .list-head {
-        @apply my-5 flex-row items-center justify-between;
+        @apply mb-[10px] mt-[26px] flex-row items-center justify-between;
     }
 
     .list-title {
-        @apply text-2xl font-sans-bold text-primary;
-    }
-
-    .list-action {
-        @apply rounded-full border border-black/20 px-4 py-1;
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
     .list-action-text {
-        @apply text-lg font-sans-semibold text-primary;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .upcoming-card {
@@ -776,88 +964,65 @@
     }
 
     .auth-content {
-        @apply grow px-5 pb-10 pt-8;
-    }
-
-    .auth-brand-block {
-        @apply mt-2 items-center;
-    }
-
-    .auth-logo-wrap {
-        @apply mb-7 flex-row items-center gap-3;
+        @apply grow px-6 pb-6 pt-5;
     }
 
     /* The app logo (assets/images/logo-mark.png), already a rounded tile */
     .auth-logo-mark {
-        @apply size-14 rounded-2xl;
-    }
-
-    .auth-wordmark {
-        @apply text-3xl font-sans-extrabold text-primary;
-    }
-
-    .auth-wordmark-sub {
-        @apply -mt-1 text-xs font-sans-semibold uppercase tracking-[1px] text-muted-foreground;
+        @apply size-11;
     }
 
     .auth-title {
-        @apply text-3xl font-sans-bold text-primary;
+        @apply mt-[34px] text-[36px] leading-[38px] font-sans-semibold tracking-[-1.08px] text-ink;
     }
 
     .auth-subtitle {
-        @apply mt-2 max-w-[320px] text-center text-base font-sans-medium text-muted-foreground;
-    }
-
-    .auth-card {
-        @apply mt-8 rounded-3xl border border-border bg-card p-5;
+        @apply mb-[30px] mt-[10px] text-[15px] leading-[22px] font-sans text-ink-muted;
     }
 
     .auth-form {
         @apply gap-4;
     }
 
-    .auth-field {
-        @apply gap-2;
+    /* Room for Show / Hide on the right */
+    .auth-password-input {
+        @apply pr-[68px];
     }
 
-    .auth-label {
-        @apply text-sm font-sans-semibold text-primary;
+    .auth-show {
+        @apply absolute bottom-0 right-0 top-0 justify-center px-4;
     }
 
-    .auth-input {
-        @apply rounded-2xl border border-border bg-background px-4 py-4 text-base font-sans-medium text-primary;
+    .auth-show-text {
+        @apply text-[13px] font-sans text-ink-subtle;
     }
 
-    .auth-input-error {
-        @apply border-destructive;
+    .auth-forgot {
+        @apply mt-3 self-end;
+    }
+
+    .auth-forgot-text {
+        @apply text-[13px] font-sans text-ink-muted;
+    }
+
+    .auth-submit {
+        @apply mt-6 h-[54px] items-center justify-center rounded-[16px] bg-ink;
+    }
+
+    .auth-submit-disabled {
+        @apply bg-ink/45;
+    }
+
+    .auth-submit-text {
+        @apply text-[16px] font-sans-semibold text-on-ink;
+    }
+
+    .auth-terms {
+        @apply mt-4 text-center text-[12.5px] font-sans text-ink-subtle;
     }
 
     .auth-error {
         @apply text-xs font-sans-medium text-destructive;
-    }
-
-    .auth-helper {
-        @apply text-sm font-sans-medium text-muted-foreground;
-    }
-
-    .auth-button {
-        @apply mt-1 items-center rounded-2xl bg-accent py-4;
-    }
-
-    .auth-button-disabled {
-        @apply bg-accent/45;
-    }
-
-    .auth-button-text {
-        @apply text-base font-sans-bold text-primary;
-    }
-
-    .auth-secondary-button {
-        @apply items-center rounded-2xl border border-accent/30 bg-accent/10 py-3;
-    }
-
-    .auth-secondary-button-text {
-        @apply text-sm font-sans-semibold text-accent;
     }
 
     .auth-divider-row {
@@ -873,15 +1038,15 @@
     }
 
     .auth-link-row {
-        @apply mt-5 flex-row items-center justify-center gap-1;
+        @apply mt-auto flex-row items-center justify-center gap-1 pt-8;
     }
 
     .auth-link-copy {
-        @apply text-sm font-sans-medium text-muted-foreground;
+        @apply text-[14px] font-sans text-ink-muted;
     }
 
     .auth-link {
-        @apply text-sm font-sans-bold text-accent;
+        @apply text-[14px] font-sans-bold text-ink;
     }
 
     .modal-overlay {
@@ -890,22 +1055,6 @@
 
     .modal-container {
         @apply mt-auto max-h-[85%] rounded-t-3xl bg-background;
-    }
-
-    .modal-header {
-        @apply flex-row items-center justify-between border-b border-border px-5 py-4;
-    }
-
-    .modal-title {
-        @apply text-xl font-sans-bold text-primary;
-    }
-
-    .modal-close {
-        @apply size-8 items-center justify-center rounded-full bg-muted;
-    }
-
-    .modal-close-text {
-        @apply text-lg font-sans-bold text-primary;
     }
 
     .modal-body {
@@ -953,11 +1102,11 @@
     }
 
     .cal-header {
-        @apply flex-row items-center justify-between;
+        @apply flex-row items-center justify-between gap-3;
     }
 
     .cal-month {
-        @apply text-2xl font-sans-extrabold text-primary;
+        @apply flex-1 text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
     .cal-nav {
@@ -965,15 +1114,15 @@
     }
 
     .cal-card {
-        @apply mt-4 rounded-3xl border border-border bg-card p-3;
+        @apply mt-4 rounded-[20px] border border-hairline bg-white px-2 py-3;
     }
 
     .cal-weekdays {
-        @apply flex-row pb-1.5;
+        @apply flex-row pb-[6px];
     }
 
     .cal-weekday {
-        @apply flex-1 text-center text-xs font-sans-bold text-muted-foreground;
+        @apply flex-1 text-center text-[11px] font-sans text-ink-subtle;
     }
 
     .cal-grid {
@@ -985,158 +1134,127 @@
     }
 
     .cal-day {
-        @apply h-11.5 items-center justify-center gap-0.75 rounded-[14px];
+        @apply h-[44px] items-center justify-center gap-[3px] rounded-[12px] border border-transparent;
     }
 
     .cal-day-today {
-        @apply border-2 border-accent;
+        @apply border-ink;
     }
 
     .cal-day-selected {
-        @apply bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .cal-day-text {
-        @apply text-sm font-sans-semibold text-primary;
+        @apply text-[15px] font-sans text-ink;
     }
 
     .cal-day-text-strong {
-        @apply font-sans-extrabold;
+        @apply font-sans-semibold;
     }
 
     .cal-day-text-selected {
-        @apply text-background;
+        @apply text-on-ink;
     }
 
     .cal-dots {
-        @apply h-1.5 flex-row gap-0.75;
+        @apply h-[6px] flex-row gap-[3px];
     }
 
     .cal-dot {
-        @apply size-1.5 rounded-full;
+        @apply size-[6px] rounded-full;
     }
 
     .cal-legend {
-        @apply mt-3 flex-row gap-3.5;
+        @apply mt-3 flex-row gap-[14px];
     }
 
     .cal-legend-item {
-        @apply flex-row items-center gap-1.5;
+        @apply flex-row items-center gap-[6px];
     }
 
     .cal-legend-dot {
-        @apply size-2.5 rounded-full;
+        @apply size-[8px] rounded-full;
     }
 
     .cal-legend-text {
-        @apply text-xs font-sans-bold text-primary/80;
+        @apply text-[12px] font-sans text-ink-muted;
     }
 
-    .cal-agenda {
-        @apply mt-4.5 gap-2.5;
-    }
-
-    .cal-agenda-title {
-        @apply text-lg font-sans-extrabold text-primary;
-    }
-
-    .cal-event {
-        @apply flex-row items-center gap-3 rounded-[18px] border border-border bg-card px-3.5 py-3;
-    }
-
-    .cal-event-bar {
-        @apply w-1.5 self-stretch rounded-full;
-    }
-
-    .cal-event-copy {
-        @apply min-w-0 flex-1;
-    }
-
-    .cal-event-title {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .cal-event-meta {
-        @apply text-sm font-sans-semibold text-muted-foreground;
-    }
-
-    .cal-event-time {
-        @apply text-sm font-sans-extrabold text-primary;
+    .profile-title {
+        @apply mb-4 mt-[18px] text-[30px] font-sans-semibold tracking-[-0.9px] text-ink;
     }
 
     .profile-hero {
-        @apply mt-4.5 items-center gap-1;
+        @apply flex-row items-center gap-[14px];
     }
 
     .profile-avatar {
-        @apply size-26 items-center justify-center overflow-hidden rounded-full border-3 border-accent bg-university;
+        @apply size-[56px] items-center justify-center overflow-hidden rounded-full bg-pine;
     }
 
     .profile-avatar-text {
-        @apply text-[34px] font-sans-extrabold text-primary;
+        @apply text-[20px] font-sans-semibold text-on-pine;
     }
 
     .profile-name {
-        @apply mt-2 text-[22px] font-sans-extrabold text-primary;
+        @apply text-[18px] font-sans-semibold text-ink;
     }
 
     .profile-email {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply mt-[3px] text-[14px] font-sans text-ink-muted;
     }
 
     .profile-stats {
-        @apply mt-5 flex-row gap-2.5;
+        @apply mt-[18px] flex-row rounded-[18px] border border-hairline bg-white;
     }
 
     .profile-stat {
-        @apply flex-1 gap-0.5 rounded-[20px] px-3 py-3.5;
+        @apply flex-1 gap-1 px-[15px] py-[13px];
     }
 
-    .profile-stat-value {
-        @apply text-2xl font-sans-extrabold text-primary;
+    .profile-stat-divider {
+        @apply border-l border-hairline;
     }
 
     .profile-stat-label {
-        @apply text-xs font-sans-bold text-primary;
+        @apply text-[12px] font-sans text-ink-muted;
+    }
+
+    .profile-stat-value {
+        @apply text-[15px] font-sans-semibold text-ink;
+    }
+
+    .profile-stat-value-good {
+        @apply text-pine-strong;
     }
 
     .settings-card {
-        @apply mt-5 overflow-hidden rounded-3xl border border-border bg-card;
+        @apply overflow-hidden rounded-[20px] border border-hairline bg-white;
     }
 
     .settings-row {
-        @apply min-h-15 flex-row items-center gap-3 px-4 py-2.5;
+        @apply min-h-[51px] flex-row items-center gap-3 px-4 py-[10px];
     }
 
-    .settings-row-divider {
-        @apply border-b border-black/10;
+    .settings-divider {
+        @apply border-t border-hairline;
     }
 
-    .settings-copy {
-        @apply flex-1;
+    .settings-label {
+        @apply flex-1 text-[15px] font-sans text-ink;
     }
 
-    .settings-title {
-        @apply text-base font-sans-extrabold text-primary;
+    .settings-value {
+        @apply text-[14px] font-sans text-ink-muted;
     }
 
-    .settings-detail {
-        @apply text-xs font-sans-semibold text-muted-foreground;
+    /* What opens under a row when it is tapped */
+    .settings-panel {
+        @apply gap-3 px-4 pb-4;
     }
 
-    .settings-pill {
-        @apply rounded-full bg-muted px-2.5 py-1;
-    }
-
-    .settings-pill-text {
-        @apply text-xs font-sans-bold text-primary;
-    }
-
-    .sign-out-button {
-        @apply mt-4 h-13 items-center justify-center rounded-[18px] border-[1.5px] border-primary;
-    }
-
-    .sign-out-text {
-        @apply text-base font-sans-extrabold text-primary;
+    .settings-sign-out {
+        @apply text-[15px] font-sans text-urgent-strong;
     }
 }

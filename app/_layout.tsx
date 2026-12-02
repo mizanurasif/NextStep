@@ -5,6 +5,10 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { AuthProvider } from '@/lib/auth-context'
 import { ApplicationsProvider } from '@/lib/applications-store'
+import { AiAccessProvider } from '@/lib/ai/access'
+import { SettingsProvider } from '@/lib/settings'
+import { NotificationLogProvider } from '@/lib/notification-log'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useReminderNotifications } from '@/lib/use-reminder-notifications'
 
 SplashScreen.preventAutoHideAsync();
@@ -40,11 +44,20 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
-      <ApplicationsProvider>
-        <ReminderNotifications />
-        <Stack screenOptions={{headerShown: false}} />
-      </ApplicationsProvider>
-    </AuthProvider>
+    // Swiping (on the notifications screen) only works inside this
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AuthProvider>
+        <AiAccessProvider>
+          <ApplicationsProvider>
+            <SettingsProvider>
+              <NotificationLogProvider>
+                <ReminderNotifications />
+                <Stack screenOptions={{headerShown: false}} />
+              </NotificationLogProvider>
+            </SettingsProvider>
+          </ApplicationsProvider>
+        </AiAccessProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }

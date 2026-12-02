@@ -1,5 +1,5 @@
 export const colors = {
-    background: "#fff9e3",
+    background: "#f4f5f2",
     foreground: "#081126",
     card: "#fff8e7",
     muted: "#f6eecf",
@@ -14,10 +14,28 @@ export const colors = {
     university: "#e8def8",
     professor: "#b8e8d0",
     urgent: "#a8431c",
+    // Behind white text on dark green, like "Due today" on the ringing alarm
+    urgentStrong: "#b4532a",
     // Stronger versions of the type colors, for small dots and bars on the calendar
     jobStrong: "#3b78a8",
     universityStrong: "#7a55b8",
     professorStrong: "#2f8a5f",
+    // From the "Pine" redesign: near-black text, its grays for
+    // secondary text (inkMuted) and inactive items (inkSubtle), the light
+    // hairline around white surfaces, and the off-white drawn on top of ink
+    ink: "#16201b",
+    inkMuted: "#5f6b64",
+    inkSubtle: "#a2aba5",
+    hairline: "#dfe3de",
+    onInk: "#f4f5f2",
+    // The dark green card on Home, and the text on it
+    pine: "#1f3a2f",
+    onPine: "#eef2ec",
+    // Progress on the dark green card
+    mint: "#9fd3b5",
+    // The brighter green of switches and the AI icon, and the light green card behind that icon
+    pineStrong: "#1f5c45",
+    pineSoft: "#e7eddd",
 } as const;
 
 export const spacing = {
@@ -44,11 +62,14 @@ export const spacing = {
 
 export const components = {
     tabBar: {
-        height: spacing[18],
-        horizontalInset: spacing[5],
-        radius: spacing[8],
-        iconFrame: spacing[12],
+        height: 68,
+        horizontalInset: 14,
+        paddingHorizontal: 6,
+        radius: spacing[7],
+        iconFrame: spacing[7],
+        iconSize: 22,
         itemPaddingVertical: spacing[2],
+        addSize: 50,
     },
 } as const;
 

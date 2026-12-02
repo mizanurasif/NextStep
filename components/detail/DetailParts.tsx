@@ -7,9 +7,9 @@ import clsx from 'clsx'
 import dayjs, { type Dayjs } from 'dayjs'
 import { colors } from '@/constants/theme'
 import { icons } from '@/constants/icons'
-import { TYPE_META, getTimeDistance } from '@/lib/applications'
-import { formatReminder } from '@/lib/reminders'
-import { getStatus, type KeyDate } from '@/lib/status'
+import { STAGE_META, TYPE_META, getTimeDistance } from '@/lib/applications'
+import { formatReminder, getFireTime } from '@/lib/reminders'
+import { getStatus } from '@/lib/status'
 
 // Alert buttons do nothing on web, so fall back to the browser's confirm dialog there
 const confirmDelete = (title: string, onConfirm: () => void) => {
@@ -51,34 +51,34 @@ export const DetailTopBar = ({ type, application }: { type: ApplicationType; app
     <View className="detail-topbar">
       {/* Equal-width sides keep the type chip centred */}
       <View className="flex-1 flex-row">
-        <Pressable className="detail-back" onPress={goBack} accessibilityRole="button" accessibilityLabel="Back">
-          <Image source={icons.back} className="size-5" tintColor={colors.primary} />
+        <Pressable className="home-icon-button" onPress={goBack} accessibilityRole="button" accessibilityLabel="Back">
+          <Image source={icons.back} className="size-[18px]" tintColor={colors.ink} />
         </Pressable>
       </View>
-      <View className={clsx('type-chip px-3.5 py-1.5', meta.chipClass)}>
+      <View className={clsx('type-chip', meta.chipClass)}>
         <Text className="type-chip-text">{meta.label}</Text>
       </View>
       <View className="flex-1 flex-row justify-end gap-2">
         {application && (
           <>
             <Pressable
-              className="detail-back"
+              className="home-icon-button"
               onPress={() => router.push({ pathname: '/application/edit/[id]', params: { id: application.id } })}
               disabled={isDeleting}
               accessibilityRole="button"
               accessibilityLabel="Edit application"
             >
-              <Ionicons name="create-outline" size={20} color={colors.primary} />
+              <Ionicons name="create-outline" size={18} color={colors.ink} />
             </Pressable>
             <Pressable
-              className="detail-back border-red-500/40"
+              className="home-icon-button"
               onPress={handleDelete}
               disabled={isDeleting}
               accessibilityRole="button"
               accessibilityLabel="Delete application"
               accessibilityState={{ disabled: isDeleting, busy: isDeleting }}
             >
-              <Ionicons name="trash-outline" size={20} color="#ef4444" />
+              <Ionicons name="trash-outline" size={18} color={colors.destructive} />
             </Pressable>
           </>
         )}
@@ -91,160 +91,208 @@ export const SectionTitle = ({ children }: { children: ReactNode }) => (
   <Text className="section-title" accessibilityRole="header">{children}</Text>
 )
 
-// The navy card with the one date that matters most and an optional countdown badge
-export const KeyDateCard = ({ label, value, badge }: { label: string; value: string; badge?: { number: string; unit: string } }) => (
-  <View className="key-card">
-    <View className="flex-1">
-      <Text className="key-card-label">{label}</Text>
-      <Text className="key-card-value">{value}</Text>
-    </View>
-    {badge && (
-      <View className="key-card-badge">
-        <Text className="key-card-badge-number">{badge.number}</Text>
-        <Text className="key-card-badge-unit">{badge.unit}</Text>
-      </View>
-    )}
-  </View>
-)
+const DAY = 'ddd, D MMM'
 
-// The badge on KeyDateCard: "2 / days left", "5h 20m / left", "45 / min left", or the same with "ago" once passed
-export const countdownBadge = (date: string, now: Dayjs, future: string, past: string) => {
-  const { value, unit, inPast } = getTimeDistance(date, now)
-  return { number: value, unit: [unit, inPast ? past : future].filter(Boolean).join(' ') }
-}
-
-const FULL_DATE = 'ddd, MMM D · h:mm A'
-
-// What the KeyDateCard says for an application, or null for no card.
+// What the green card says: a label, the date (or outcome), its time, and a countdown.
 // Which date (or outcome) it is comes from lib/status; this only words it:
-//   interview → "Interview · Tue, Nov 25 · 10:00 AM" + "3 days to go"
-//   applied   → "Applied on · …" + "2 days ago"
-//   deadline  → "Application deadline" / "Reply to the offer by" + "5 days left"
-//   outcome   → "Outcome · Not selected this time", "Decision · Admitted"…
-// Professors use their own status card instead, so follow-up and replied give no card here
-export const getKeyDateCard = (application: Application, now: Dayjs) => {
-  const key: KeyDate | null = getStatus(application, now).keyDate
-  if (!key) return null
-  const full = (date: string) => dayjs(date).format(FULL_DATE)
+//   deadline  → "Deadline" · "Fri, 11 Dec" · "11:59 PM" + "3 days left"
+//   applied   → "Applied on" · "Wed, 2 Dec" · "9:30 AM" + "2 days ago"
+//   follow_up → "No reply yet" · "Time to follow up" + "2 days ago"
+//   outcome   → "Decision" · "Admitted"
+export const getKeyDateCard = (
+  application: Application,
+  now: Dayjs,
+): { label: string; value: string; time?: string; countdown?: ReturnType<typeof getTimeDistance> } => {
+  const { keyDate: key, phase } = getStatus(application, now)
+  // Nothing to show a date for yet
+  if (!key) return { label: STAGE_META[application.stage].label, value: phase === 'waiting' ? 'Waiting to hear' : 'No deadline yet' }
+
+  const onDay = (label: string, date: string) => ({ label, value: dayjs(date).format(DAY), countdown: getTimeDistance(date, now) })
+  const atTime = (label: string, date: string) => ({ ...onDay(label, date), time: dayjs(date).format('h:mm A') })
 
   switch (key.kind) {
     case 'interview':
-      return { label: 'Interview', value: full(key.date), badge: countdownBadge(key.date, now, 'to go', 'ago') }
+      return atTime('Interview', key.date)
     case 'applied':
-      return { label: 'Applied on', value: full(key.date), badge: countdownBadge(key.date, now, 'left', 'ago') }
+      return atTime('Applied on', key.date)
     case 'submitted':
-      return { label: 'Submitted on', value: full(key.date), badge: countdownBadge(key.date, now, 'left', 'ago') }
+      return atTime('Submitted on', key.date)
     case 'deadline':
-      return {
-        label: key.forOffer ? 'Reply to the offer by' : 'Application deadline',
-        value: full(key.date),
-        badge: countdownBadge(key.date, now, 'left', 'ago'),
+      if (key.live && !dayjs(key.date).isAfter(now)) return atTime('Deadline passed', key.date)
+      return atTime(key.forOffer ? 'Reply to the offer by' : 'Deadline', key.date)
+    case 'follow_up':
+      if (key.due) {
+        // The stage can be set before the follow-up date; "5 days left" would be confusing then
+        const isLate = !!key.date && !dayjs(key.date).isAfter(now)
+        return { label: 'No reply yet', value: 'Time to follow up', countdown: isLate ? getTimeDistance(key.date!, now) : undefined }
       }
+      return key.date ? onDay('Follow up on', key.date) : { label: 'Email sent', value: 'Waiting to hear' }
+    case 'replied':
+      return key.date ? onDay('Replied on', key.date) : { label: 'Email', value: 'They replied' }
     case 'outcome':
       if (key.outcome === 'not_selected') return { label: 'Outcome', value: 'Not selected this time' }
       if (key.outcome === 'admitted') return { label: 'Decision', value: 'Admitted' }
       if (key.outcome === 'not_admitted') return { label: 'Decision', value: 'Not admitted this time' }
       return { label: 'Decision', value: 'Declined' }
-    case 'follow_up':
-    case 'replied':
-      return null
   }
 }
 
-export const StageStepper = ({ application }: { application: Application }) => (
-  <View className="stepper" accessibilityLabel="Progress">
-    {getStatus(application).steps.map((step, index) => (
-      <View key={step.label} className="step">
-        <View
-          className={clsx('step-dot', {
-            'step-dot-done': step.state === 'done',
-            'step-dot-current': step.state === 'current',
-            'step-dot-todo': step.state === 'todo',
-            'step-dot-failed': step.state === 'failed',
-          })}
-        >
-          <Text className={clsx('step-dot-text', step.state === 'done' && 'step-dot-text-done')}>
-            {step.state === 'done' ? '✓' : step.state === 'failed' ? '✕' : index + 1}
-          </Text>
-        </View>
-        <Text className={clsx('step-label', step.state === 'todo' && 'step-label-todo')}>{step.label}</Text>
-      </View>
+// The progress dots on dark green, here and on the ringing alarm.
+// A line runs from each dot to the next, light up to the step you've reached
+export const ProgressDots = ({ steps }: { steps: ReturnType<typeof getStatus>['steps'] }) => (
+  <View className="key-card-steps" accessibilityLabel="Progress">
+    {steps.map((step, index) => (
+      <Fragment key={step.label}>
+        {index > 0 && <View className={clsx('key-card-line', (step.state === 'done' || step.state === 'current') && 'key-card-line-done')} />}
+        {step.state === 'current' ? (
+          <View className="key-card-dot-ring">
+            <View className="key-card-dot-current" />
+          </View>
+        ) : step.state === 'failed' ? (
+          <Ionicons name="close-circle" size={16} color={colors.onPine} />
+        ) : (
+          <View className={clsx('key-card-dot', step.state === 'done' && 'key-card-dot-done')} />
+        )}
+      </Fragment>
     ))}
   </View>
 )
 
-export const InfoRows = ({ rows }: { rows: { label: string; value?: string | null }[] }) => {
+type CardAction = { label: string; onPress: () => void }
+
+// The green card: the date that matters most, the progress, and the main button (open the link, write the email…)
+export const KeyDateCard = ({ application, now, action }: { application: Application; now: Dayjs; action?: CardAction | null }) => {
+  const { label, value, time, countdown } = getKeyDateCard(application, now)
+  const { steps } = getStatus(application, now)
+
+  return (
+    <View className="key-card">
+      <Text className="attention-label">{label}</Text>
+      <View className="key-card-main">
+        <View className="min-w-0 flex-1">
+          <Text className="key-card-value">{value}</Text>
+          {time && <Text className="key-card-time">{time}</Text>}
+        </View>
+        {countdown && (
+          <View className="items-end">
+            {/* "5h 20m" is too long for the big number */}
+            <Text className={clsx('key-card-number', countdown.value.length > 3 && 'key-card-number-long')}>{countdown.value}</Text>
+            <Text className="key-card-unit">{[countdown.unit, countdown.inPast ? 'ago' : 'left'].filter(Boolean).join(' ')}</Text>
+          </View>
+        )}
+      </View>
+
+      <ProgressDots steps={steps} />
+      <View className="key-card-labels">
+        {steps.map((step) => (
+          <Text key={step.label} className="key-card-label" numberOfLines={1}>{step.label}</Text>
+        ))}
+      </View>
+
+      {action && (
+        <Pressable className="key-card-action" onPress={action.onPress} accessibilityRole="button">
+          <Text className="key-card-action-text">{action.label}</Text>
+        </Pressable>
+      )}
+    </View>
+  )
+}
+
+type InfoRow = { label: string; value?: string | null; onPress?: () => void }
+
+// The "Additional details" list. Rows without a value are left out; a row with onPress can be tapped
+export const InfoRows = ({ rows }: { rows: InfoRow[] }) => {
   const visible = rows.filter((row) => row.value)
   if (visible.length === 0) return null
 
   return (
-    <View className="info-card">
-      {visible.map((row, index) => (
-        <View key={row.label} className={clsx('info-row', index < visible.length - 1 && 'info-row-divider')}>
-          <Text className="info-label">{row.label}</Text>
-          <Text className="info-value" numberOfLines={2}>{row.value}</Text>
-        </View>
-      ))}
-    </View>
+    <>
+      <SectionTitle>Additional details</SectionTitle>
+      <View className="info-card">
+        {visible.map((row, index) => (
+          <Pressable
+            key={row.label}
+            className={clsx('info-row', index < visible.length - 1 && 'info-row-divider')}
+            onPress={row.onPress}
+            disabled={!row.onPress}
+            accessibilityRole={row.onPress ? 'link' : undefined}
+          >
+            <Text className="info-label">{row.label}</Text>
+            <Text className={clsx('info-value', row.onPress && 'info-value-link')} numberOfLines={2}>{row.value}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
   )
 }
 
-export const EventCard = ({ date, title, meta }: { date: string; title: string; meta: string }) => (
-  <View className="event-card">
-    <View className="date-tile">
-      <Text className="date-tile-month">{dayjs(date).format('MMM').toUpperCase()}</Text>
-      <Text className="date-tile-day">{dayjs(date).format('D')}</Text>
-    </View>
-    <View className="flex-1">
-      <Text className="event-title">{title}</Text>
-      <Text className="event-meta">{meta}</Text>
-    </View>
-  </View>
-)
-
-// `anchor` is the date the reminders count back from, needed to show custom reminder times
-export const ReminderChips = ({ reminders, anchor }: { reminders: Reminder[]; anchor?: string | null }) => (
-  <View className="reminder-row">
-    {reminders.map((reminder) => (
-      <View key={reminder.id} className={clsx('reminder-chip', reminder.enabled && 'reminder-chip-on')}>
-        <Text className="reminder-chip-text">
-          {formatReminder(reminder, anchor)}
-          {reminder.alarm ? ' · ⏰ alarm' : ''}
-          {reminder.enabled ? '' : ' · off'}
-        </Text>
-      </View>
-    ))}
-  </View>
-)
-
-// Newest event first, so the latest news is at the top
-export const Timeline = ({ events }: { events: TimelineEvent[] }) => {
-  const sorted = [...events].sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())
+// One row per reminder: what it is, the exact time it goes off, and a bell or an alarm clock.
+// They're changed in the edit form
+export const Reminders = ({ application }: { application: Application }) => {
+  if (application.reminders.length === 0) return null
+  // The same rule as lib/reminder-plan: none go off once it's finished, or once the deadline no longer matters
+  const { phase, liveDeadline } = getStatus(application)
+  const isSilent = phase === 'closed' || (!!application.deadline && !liveDeadline)
 
   return (
-    <View>
+    <>
+      <SectionTitle>Reminders</SectionTitle>
+      <View className="info-card">
+        {application.reminders.map((reminder, index) => {
+          const time = getFireTime(reminder, application.deadline)
+          return (
+            <View key={reminder.id} className={clsx('info-row', index < application.reminders.length - 1 && 'info-row-divider')}>
+              <View className="flex-1">
+                <Text className="remind-label">{formatReminder(reminder)}</Text>
+                {time && <Text className="form-helper">{dayjs(time).format(`${DAY}, h:mm A`)}</Text>}
+              </View>
+              {!reminder.enabled && <Text className="form-helper">Off</Text>}
+              <Ionicons
+                name={reminder.alarm ? 'alarm' : 'notifications-outline'}
+                size={18}
+                color={reminder.alarm ? colors.ink : colors.inkMuted}
+                accessibilityLabel={reminder.alarm ? 'Notification and alarm' : 'Notification'}
+              />
+            </View>
+          )
+        })}
+      </View>
+      {isSilent && <Text className="form-helper mt-2">These no longer go off at this stage.</Text>}
+    </>
+  )
+}
+
+// Newest event first, so the latest news is at the top. The dots are in the type's color
+export const Timeline = ({ application }: { application: Application }) => {
+  if (application.timeline.length === 0) return null
+  const sorted = [...application.timeline].sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf())
+  const color = { backgroundColor: TYPE_META[application.type].color }
+
+  return (
+    <>
+      <SectionTitle>Timeline</SectionTitle>
       {sorted.map((event, index) => (
-        <Fragment key={event.id}>
-          <View className="timeline-item">
-            <View className="timeline-rail">
-              <View className="timeline-dot" />
-              {index < sorted.length - 1 && <View className="timeline-line" />}
+        <View key={event.id} className="timeline-item">
+          <View className="timeline-rail">
+            <View className="timeline-dot" style={color}>
+              <Ionicons name="checkmark" size={12} color="#ffffff" />
             </View>
-            <View className="timeline-body">
-              <Text className="timeline-date">{dayjs(event.date).format('MMM D, YYYY')}</Text>
-              <Text className="timeline-title">{event.title}</Text>
-              {event.detail ? <Text className="timeline-detail">{event.detail}</Text> : null}
-            </View>
+            {index < sorted.length - 1 && <View className="timeline-line" style={color} />}
           </View>
-        </Fragment>
+          <View className={clsx('timeline-body', index < sorted.length - 1 && 'pb-[18px]')}>
+            <Text className="timeline-title">{event.title}</Text>
+            {event.detail ? <Text className="form-helper">{event.detail}</Text> : null}
+          </View>
+          <Text className="timeline-date">{dayjs(event.date).format('D MMM YYYY')}</Text>
+        </View>
       ))}
-    </View>
+    </>
   )
 }
 
 const NOTES_PREVIEW_LINES = 4
-// 20px lines for 14px text, set directly because the `leading-5` class came out as a huge gap
-const NOTES_LINE = { lineHeight: 20 }
+// 21px lines for 14px text, set directly because the `leading-5` class came out as a huge gap
+const NOTES_LINE = { lineHeight: 21 }
 
 // Takes only the room the text needs: runs of blank lines shrink to one, and long notes show
 // the first few lines with "Show more"
@@ -257,28 +305,30 @@ export const Notes = ({ notes }: { notes?: string }) => {
   return (
     <>
       <SectionTitle>Notes</SectionTitle>
-      <View>
-        {/* An invisible full-length copy counts the lines; the visible one may be cut short,
-            and a cut-short Text only reports its visible lines on iOS */}
-        <Text
-          className="notes-text absolute left-0 right-0 opacity-0"
-          style={NOTES_LINE}
-          onTextLayout={(event) => setIsLong(event.nativeEvent.lines.length > NOTES_PREVIEW_LINES)}
-          accessible={false}
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-        >
-          {text}
-        </Text>
-        <Text className="notes-text" style={NOTES_LINE} numberOfLines={expanded ? undefined : NOTES_PREVIEW_LINES}>
-          {text}
-        </Text>
+      <View className="notes-card">
+        <View>
+          {/* An invisible full-length copy counts the lines; the visible one may be cut short,
+              and a cut-short Text only reports its visible lines on iOS */}
+          <Text
+            className="notes-text absolute left-0 right-0 opacity-0"
+            style={NOTES_LINE}
+            onTextLayout={(event) => setIsLong(event.nativeEvent.lines.length > NOTES_PREVIEW_LINES)}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+          >
+            {text}
+          </Text>
+          <Text className="notes-text" style={NOTES_LINE} numberOfLines={expanded ? undefined : NOTES_PREVIEW_LINES}>
+            {text}
+          </Text>
+        </View>
+        {isLong && (
+          <Pressable onPress={() => setExpanded((value) => !value)} accessibilityRole="button" hitSlop={8} className="mt-2 self-start">
+            <Text className="notes-more">{expanded ? 'Show less' : 'Show more'}</Text>
+          </Pressable>
+        )}
       </View>
-      {isLong && (
-        <Pressable onPress={() => setExpanded((value) => !value)} accessibilityRole="button" hitSlop={8} className="mt-1 self-start">
-          <Text className="text-sm font-sans-bold text-accent">{expanded ? 'Show less' : 'Show more'}</Text>
-        </Pressable>
-      )}
     </>
   )
 }

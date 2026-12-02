@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react'
 import { View, Text, Pressable } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
 import { styled } from 'nativewind'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
 import dayjs from 'dayjs'
 import type { Notification } from 'react-native-notify-kit'
 import { SNOOZE_MINUTES, getAlarm, getAlarmTitle, snoozeAlarm, stopAlarm } from '@/lib/alarms'
+import { TYPE_META, findApplication } from '@/lib/applications'
+import { useApplications } from '@/lib/applications-store'
+import { getStatus } from '@/lib/status'
+import { ProgressDots } from '@/components/detail/DetailParts'
 
 const SafeAreaView = styled(RNSafeAreaView)
 
-// The full-screen ringing alarm (Android): shows what it's about, with Stop and Snooze
+// The full-screen ringing alarm (Android): shows what it's about, with Open, Stop and Snooze
 const AlarmScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
+  const { applications } = useApplications()
   const [alarm, setAlarm] = useState<Notification | null>(null)
   const [now, setNow] = useState(() => dayjs())
 
@@ -29,6 +35,10 @@ const AlarmScreen = () => {
     return () => clearInterval(timer)
   }, [])
 
+  const applicationId = alarm?.data?.applicationId
+  // Missing while the list is still loading, or when the application was deleted
+  const application = typeof applicationId === 'string' ? findApplication(applications, applicationId) : undefined
+
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'))
 
   const stop = async () => {
@@ -43,38 +53,52 @@ const AlarmScreen = () => {
 
   const openApplication = async () => {
     await stopAlarm(id)
-    const applicationId = alarm?.data?.applicationId
     if (typeof applicationId === 'string' && applicationId) {
       router.replace({ pathname: '/application/[id]', params: { id: applicationId } })
     } else close()
   }
 
   return (
-    <SafeAreaView className="flex-1 items-center justify-between bg-primary px-6 py-12">
+    <SafeAreaView className="flex-1 items-center bg-pine px-6 pb-6 pt-[30px]">
       <Stack.Screen options={{ presentation: 'fullScreenModal', gestureEnabled: false, animation: 'fade' }} />
+      <StatusBar style="light" />
 
-      <View className="items-center gap-2">
-        <Text className="text-6xl font-sans-bold text-background">{now.format('h:mm')}</Text>
-        <Text className="text-base font-sans-medium text-background/70">{now.format('dddd, MMM D')}</Text>
-      </View>
+      <Text className="attention-label">Reminder · {now.format('ddd D MMM')}</Text>
+      <Text className="alarm-time" numberOfLines={1} adjustsFontSizeToFit>{now.format('h:mm')}</Text>
 
-      <View className="items-center gap-3">
-        <Text className="text-6xl">⏰</Text>
-        <Text className="text-center text-2xl font-sans-bold text-background" accessibilityRole="header">
-          {(alarm && getAlarmTitle(alarm)) || 'Alarm'}
-        </Text>
-        {alarm?.body ? <Text className="text-center text-base font-sans-medium text-background/80">{alarm.body}</Text> : null}
-        <Pressable onPress={openApplication} accessibilityRole="link" hitSlop={8}>
-          <Text className="font-sans-semibold text-accent underline">Open application</Text>
+      {alarm && (
+        <View className="alarm-card">
+          <View className="alarm-chips">
+            {application && (
+              <View className="alarm-chip">
+                <Text className="alarm-chip-text">{TYPE_META[application.type].label}</Text>
+              </View>
+            )}
+            {/* Why it's ringing: "Due in 3 days", "Due today at 11:59 PM" */}
+            <View className="alarm-chip-due">
+              <Text className="alarm-chip-due-text">{getAlarmTitle(alarm) || 'Alarm'}</Text>
+            </View>
+          </View>
+          {/* Without the application, the alarm's own text still says which one it is */}
+          <Text className="alarm-title" numberOfLines={2} accessibilityRole="header">{application?.title ?? alarm.body}</Text>
+          {application && (
+            <>
+              <Text className="alarm-subtitle" numberOfLines={1}>{application.organization}</Text>
+              <ProgressDots steps={getStatus(application, now).steps} />
+            </>
+          )}
+        </View>
+      )}
+
+      <View className="alarm-actions">
+        <Pressable className="alarm-open" onPress={openApplication} accessibilityRole="button">
+          <Text className="alarm-open-text">Open application</Text>
         </Pressable>
-      </View>
-
-      <View className="w-full gap-3">
-        <Pressable className="items-center rounded-full bg-accent py-5" onPress={stop} accessibilityRole="button">
-          <Text className="text-lg font-sans-bold text-primary">Stop</Text>
+        <Pressable className="alarm-stop" onPress={stop} accessibilityRole="button">
+          <Text className="alarm-stop-text">Stop</Text>
         </Pressable>
-        <Pressable className="items-center rounded-full border border-background/40 py-5" onPress={snooze} accessibilityRole="button">
-          <Text className="text-lg font-sans-semibold text-background">Snooze {SNOOZE_MINUTES} min</Text>
+        <Pressable className="alarm-snooze" onPress={snooze} hitSlop={12} accessibilityRole="button">
+          <Text className="alarm-snooze-text">Snooze {SNOOZE_MINUTES} min</Text>
         </Pressable>
       </View>
     </SafeAreaView>

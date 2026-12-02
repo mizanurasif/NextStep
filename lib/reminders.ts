@@ -29,9 +29,6 @@ const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 export const ON_DAY_HOUR = 9;
 const ON_DAY_LABEL = `On the day · ${ON_DAY_HOUR} AM`;
 
-// How exact reminder times are shown, e.g. "Nov 12, 3:30 PM"
-const TIME_FORMAT = "MMM D, h:mm A";
-
 // ─── 1. Presets ──────────────────────────────────────────────────────────────
 
 export type ReminderPreset = {
@@ -111,9 +108,6 @@ export const getFireTime = (reminder: Reminder, deadline: DateInput | null): Dat
 
 // ─── 3. Labels ───────────────────────────────────────────────────────────────
 
-// An exact reminder time, e.g. "Nov 12, 3:30 PM"
-export const formatReminderTime = (time: DateInput) => dayjs(time).format(TIME_FORMAT);
-
 // A distance before the deadline in words: "1 week before", "3 days before", "2 hours before"
 const formatMinutesBefore = (minutesBefore: number) => {
     if (minutesBefore === 0) return "On the day";
@@ -126,18 +120,13 @@ const formatMinutesBefore = (minutesBefore: number) => {
     return hours === 1 ? "1 hour before" : `${hours} hours before`;
 };
 
-// How a saved reminder reads on the detail screen:
-//   { minutesBefore: 4320 }                    → "3 days before"
-//   { kind: "on_day", … }                      → "On the day · 9 AM"
-//   { kind: "custom", at: "2026-11-12T…" }     → "Nov 12, 3:30 PM"
-// `deadline` is only needed for old custom reminders saved without `at`
-export const formatReminder = (reminder: Reminder, deadline?: string | null) => {
+// How a saved reminder reads on the detail screen, above the exact time it goes off (getFireTime):
+//   { minutesBefore: 4320 }     → "3 days before"
+//   { kind: "on_day", … }       → "On the day · 9 AM"
+//   { kind: "custom", at: … }   → "Your own time"
+export const formatReminder = (reminder: Reminder) => {
     if (reminder.kind === "on_day") return ON_DAY_LABEL;
-    if (reminder.kind === "custom") {
-        // Custom reminders keep their exact time in `at`; old ones without it count back from the deadline
-        const time = reminder.at ?? (deadline ? dayjs(deadline).subtract(reminder.minutesBefore, "minute") : null);
-        if (time) return formatReminderTime(time);
-    }
+    if (reminder.kind === "custom") return "Your own time";
     return formatMinutesBefore(reminder.minutesBefore);
 };
 
@@ -259,12 +248,3 @@ export const choicesToReminders = (choices: ReminderChoices, deadline: Dayjs | n
 
     return [...fromPresets, ...fromCustomTimes].map((reminder, i) => ({ id: `r${i + 1}`, enabled: true, ...reminder }));
 };
-
-// The picked reminders in the order the form shows them, each with its key and label, so the form
-// can offer "Notification / + Alarm" for each one
-export const listPickedReminders = (choices: ReminderChoices, presets: ReminderPreset[]) => [
-    ...presets
-        .filter((preset) => choices.presetKeys.includes(preset.key))
-        .map((preset) => ({ key: preset.key, label: preset.label })),
-    ...choices.customTimes.map((time) => ({ key: customKey(time), label: formatReminderTime(time) })),
-];

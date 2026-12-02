@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { View, Text, TextInput, Pressable, ScrollView, KeyboardAvoidingView, Keyboard, Image, Switch, Alert, ActivityIndicator } from 'react-native'
+import { View, Text, TextInput, Pressable, ScrollView, KeyboardAvoidingView, Keyboard, Switch, Alert, ActivityIndicator } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import { styled } from 'nativewind'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
+import { Ionicons } from '@expo/vector-icons'
 import clsx from 'clsx'
 import dayjs from 'dayjs'
 import { colors } from '@/constants/theme'
@@ -10,11 +11,10 @@ import { STAGE_META, TYPE_META } from '@/lib/applications'
 import {
   canAddCustomTime,
   choicesToReminders,
-  formatReminderTime,
+  customKey,
   getCustomTimeError,
   getCustomTimesError,
   getReminderPresets,
-  listPickedReminders,
   remindersToChoices,
   suggestCustomTime,
 } from '@/lib/reminders'
@@ -38,9 +38,9 @@ const START_STAGES: Record<ApplicationType, ApplicationStage[]> = {
 
 // Field labels change with the type, so one form fits all three
 const COPY: Record<ApplicationType, { title: string; titlePlaceholder: string; org: string; orgPlaceholder: string; link: string }> = {
-  job: { title: 'Role', titlePlaceholder: 'e.g. Frontend Developer', org: 'Company', orgPlaceholder: 'e.g. TechNova Ltd', link: 'Circular link' },
-  university: { title: 'Program', titlePlaceholder: 'e.g. MSc Computer Science', org: 'University', orgPlaceholder: 'e.g. University of Alberta', link: 'Program page' },
-  professor: { title: 'Professor', titlePlaceholder: 'e.g. Dr. Sarah Lin', org: 'Lab · University', orgPlaceholder: 'e.g. ML Lab · University of Alberta', link: 'Profile page' },
+  job: { title: 'Role', titlePlaceholder: 'Frontend Developer', org: 'Company', orgPlaceholder: 'TechNova Ltd', link: 'Circular link' },
+  university: { title: 'Program', titlePlaceholder: 'MSc Computer Science', org: 'University', orgPlaceholder: 'University of Alberta', link: 'Program page' },
+  professor: { title: 'Professor', titlePlaceholder: 'Dr. Sarah Lin', org: 'Lab · University', orgPlaceholder: 'ML Lab · University of Alberta', link: 'Profile page' },
 }
 
 // Adds https:// when someone types "example.com/jobs"
@@ -50,11 +50,9 @@ const normalizeLink = (link: string) => {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
 }
 
-const defaultDeadline = () => dayjs().add(7, 'day').hour(23).minute(59).second(0).millisecond(0).toDate()
-
 const Field = ({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) => (
-  <View className="auth-field">
-    <Text className="auth-label">{label}</Text>
+  <View className="form-field">
+    <Text className="form-label">{label}</Text>
     {children}
     {error ? <Text className="auth-error">{error}</Text> : null}
   </View>
@@ -81,8 +79,12 @@ const ApplicationForm = ({ application, onSave }: Props) => {
   const [title, setTitle] = useState(application?.title ?? '')
   const [organization, setOrganization] = useState(application?.organization ?? '')
   const [link, setLink] = useState(application?.link ?? '')
-  const [hasDeadline, setHasDeadline] = useState(application ? !!application.deadline : true)
-  const [deadline, setDeadline] = useState(() => (application?.deadline ? new Date(application.deadline) : defaultDeadline()))
+  // Empty until the user picks one, so nobody saves a date they didn't choose
+  const [deadline, setDeadline] = useState<Date | null>(() => (application?.deadline ? new Date(application.deadline) : null))
+  // The "Remind me" switch. Off saves no reminders, but keeps the choices in case it's turned back on
+  const [remindersOn, setRemindersOn] = useState(
+    initialReminders.presetKeys.length > 0 || initialReminders.customTimes.length > 0,
+  )
   // Nothing is picked by default; the user chooses presets (by key) and adds custom times
   const [presetKeys, setPresetKeys] = useState<string[]>(initialReminders.presetKeys)
   const [customTimes, setCustomTimes] = useState<Date[]>(initialReminders.customTimes)
@@ -130,24 +132,49 @@ const ApplicationForm = ({ application, onSave }: Props) => {
   const stageOptions = isEditing ? STAGES_BY_TYPE[type] : START_STAGES[type]
   // Any stage past "draft" means the email went out, so it has a sent date
   const emailSent = isProfessor && stage !== 'draft'
+  // Required until it's sent (saved, preparing, draft). After that the app no longer shows the deadline
+  const needsDeadline = stage === START_STAGES[type][0]
   const now = dayjs()
   // Without a deadline, reminders are only limited by the current time
-  const deadlineDay = hasDeadline ? dayjs(deadline) : null
-  // The reminder chips, all ruled by lib/reminders. The presets follow the deadline: a far one offers
+  const deadlineDay = deadline ? dayjs(deadline) : null
+  // The reminder rows, all ruled by lib/reminders. The presets follow the deadline: a far one offers
   // 1 week / 3 days / on the day, a close one just 1 hour. Without a deadline there's nothing to count
   // back from, so only custom times are offered
-  const reminderChoices = { presetKeys, customTimes, alarmKeys }
+  const reminderChoices = remindersOn ? { presetKeys, customTimes, alarmKeys } : { presetKeys: [], customTimes: [], alarmKeys: [] }
   const presets = deadlineDay ? getReminderPresets(deadlineDay, now) : []
-  const pickedReminders = listPickedReminders(reminderChoices, presets)
+  const reminderRows = [
+    ...presets.map((preset) => ({
+      key: preset.key,
+      label: preset.label,
+      time: dayjs(deadline).subtract(preset.minutesBefore, 'minute'),
+      isOn: presetKeys.includes(preset.key),
+      isCustom: false,
+      onPress: () => togglePreset(preset.key),
+    })),
+    // Always on; a tap removes it
+    ...customTimes.map((time) => ({
+      key: customKey(time),
+      label: 'Your own time',
+      time: dayjs(time),
+      isOn: true,
+      isCustom: true,
+      onPress: () => setCustomTimes((current) => current.filter((t) => t !== time)),
+    })),
+  ]
+  const pickedCount = reminderRows.filter((row) => row.isOn).length
+  const canAddTime = canAddCustomTime(deadlineDay, now)
   const draftError = customDraft ? getCustomTimeError(customDraft, deadlineDay, now) : ''
 
   const errors = {
     title: title.trim() ? '' : `Enter the ${copy.title.toLowerCase()}`,
     organization: organization.trim() ? '' : `Enter the ${copy.org.split(' ')[0].toLowerCase()}`,
     contactEmail: !isProfessor || contactEmail.trim().includes('@') ? '' : 'Enter a valid email address',
-    reminders: getCustomTimesError(customTimes, deadlineDay, now),
+    deadline: needsDeadline && !deadline ? 'Pick a deadline' : '',
+    reminders: getCustomTimesError(reminderChoices.customTimes, deadlineDay, now),
   }
-  const isValid = !errors.title && !errors.organization && !errors.contactEmail && !errors.reminders
+  // Also shown above the save button, as the field itself may be scrolled out of sight
+  const firstError = errors.title || errors.organization || errors.contactEmail || errors.deadline || errors.reminders
+  const isValid = !firstError
 
   const changeType = (next: ApplicationType) => {
     setType(next)
@@ -167,10 +194,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
     if (fields.intake) setIntake(fields.intake)
     if (fields.contactEmail) setContactEmail(fields.contactEmail)
     if (fields.researchArea) setResearchArea(fields.researchArea)
-    if (fields.deadline) {
-      setHasDeadline(true)
-      setDeadline(new Date(fields.deadline))
-    }
+    if (fields.deadline) setDeadline(new Date(fields.deadline))
     const summary = fields.summary
     if (summary) setNotes((current) => (current.trim() ? `${current.trim()}\n\n${summary}` : summary))
   }
@@ -201,6 +225,13 @@ const ApplicationForm = ({ application, onSave }: Props) => {
     setAlarmKeys((current) => (on ? [...current.filter((k) => k !== key), key] : current.filter((k) => k !== key)))
   }
 
+  // The gray line under "Remind me"
+  const getReminderSummary = () => {
+    if (!remindersOn) return 'Get notified before the deadline'
+    if (pickedCount > 0) return pickedCount === 1 ? '1 reminder' : `${pickedCount} reminders`
+    return canAddTime ? 'Pick one or more below' : 'No time left before the deadline'
+  }
+
   // Opens the time picker at a sensible starting time
   const startCustom = () => setCustomDraft(suggestCustomTime(deadlineDay, now))
 
@@ -218,7 +249,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
       organization: organization.trim(),
       link: normalizeLink(link),
       notes: notes.trim() || undefined,
-      deadline: hasDeadline ? deadline.toISOString() : null,
+      deadline: deadline ? deadline.toISOString() : null,
       reminders: choicesToReminders(reminderChoices, deadlineDay, now),
     }
     // The stage's dates and timeline, worked out the same way as the stage chips on the detail screen.
@@ -269,11 +300,13 @@ const ApplicationForm = ({ application, onSave }: Props) => {
       {/* Android draws edge-to-edge, so the window no longer shrinks for the keyboard on its own;
           padding the form on both platforms keeps the fields above it */}
       <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <View className="modal-header">
-          <Text className="modal-title" accessibilityRole="header">{isEditing ? `Edit ${application?.type}` : 'New application'}</Text>
-          <Pressable className="modal-close" onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close">
-            <Text className="modal-close-text">✕</Text>
+        <View className="form-header">
+          <Pressable className="form-header-side" onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
+            <Text className="form-cancel">Cancel</Text>
           </Pressable>
+          <Text className="form-title" accessibilityRole="header">{isEditing ? `Edit ${application?.type}` : 'New application'}</Text>
+          {/* As wide as Cancel, so the title stays in the middle */}
+          <View className="form-header-side" />
         </View>
 
         <ScrollView ref={scrollRef} contentContainerClassName="gap-4 px-5 py-4" keyboardShouldPersistTaps="handled">
@@ -281,22 +314,27 @@ const ApplicationForm = ({ application, onSave }: Props) => {
               Out of free fills and no key of their own: dimmed, and a tap says why */}
           {!isEditing && !circularOpen && (
             <Pressable
-              className={clsx('auth-secondary-button', !circularAccess.allowed && 'opacity-50')}
+              className={clsx('circular-card', !circularAccess.allowed && 'opacity-50')}
               onPress={whenAllowed(circularAccess, () => setCircularOpen(true))}
               accessibilityRole="button"
               accessibilityState={{ disabled: !circularAccess.allowed }}
             >
-              <Text className="auth-secondary-button-text">✨ Fill from a circular</Text>
+              <Ionicons name="sparkles-outline" size={18} color={colors.pineStrong} />
+              <View className="flex-1">
+                <Text className="circular-title">Fill from a circular</Text>
+                <Text className="circular-text">Paste a job post and we fill the form</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.ink} />
             </Pressable>
           )}
           {circularOpen && (
             <Field label="Paste the circular" error={circularError}>
               <TextInput
-                className="auth-input max-h-60"
+                className="form-input max-h-60"
                 value={circularText}
                 onChangeText={setCircularText}
                 placeholder="Copy the whole job post, program page or professor profile and paste it here"
-                placeholderTextColor={colors.mutedForeground}
+                placeholderTextColor={colors.inkSubtle}
                 multiline
                 textAlignVertical="top"
                 maxLength={MAX_CIRCULAR_CHARS}
@@ -305,79 +343,81 @@ const ApplicationForm = ({ application, onSave }: Props) => {
               />
               <View className="flex-row gap-2">
                 <Pressable
-                  className="reminder-chip"
+                  className="filter-chip"
                   onPress={() => {
                     setCircularOpen(false)
                     setCircularError('')
                   }}
                   disabled={isReadingCircular}
+                  hitSlop={{ top: 6, bottom: 6 }}
                   accessibilityRole="button"
                 >
-                  <Text className="reminder-chip-text">Cancel</Text>
+                  <Text className="filter-chip-text">Cancel</Text>
                 </Pressable>
                 <Pressable
-                  className={clsx('reminder-chip reminder-chip-on flex-row items-center gap-2', (!circularText.trim() || isReadingCircular) && 'opacity-50')}
+                  className={clsx('filter-chip filter-chip-active flex-row items-center gap-2', (!circularText.trim() || isReadingCircular) && 'opacity-50')}
                   onPress={fillFromCircular}
                   disabled={!circularText.trim() || isReadingCircular}
+                  hitSlop={{ top: 6, bottom: 6 }}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: !circularText.trim() || isReadingCircular, busy: isReadingCircular }}
                 >
-                  {isReadingCircular && <ActivityIndicator size="small" color={colors.primary} />}
-                  <Text className="reminder-chip-text">{isReadingCircular ? 'Reading…' : 'Fill form'}</Text>
+                  {isReadingCircular && <ActivityIndicator size="small" color={colors.onInk} />}
+                  <Text className="filter-chip-text filter-chip-text-active">{isReadingCircular ? 'Reading…' : 'Fill form'}</Text>
                 </Pressable>
               </View>
               {freeFillsLeft !== null && (
-                <Text className="auth-helper">
+                <Text className="form-helper">
                   Free AI: {freeFillsLeft} of {FREE_FILLS_PER_DAY} fills left today. Add your own key in Profile for unlimited.
                 </Text>
               )}
             </Field>
           )}
           {circular && !circularOpen && (
-            <Text className="auth-helper">Filled from the circular by AI. Check every field, especially the deadline, before saving.</Text>
+            <Text className="form-helper">Filled from the circular by AI. Check every field, especially the deadline, before saving.</Text>
           )}
 
           {/* The type decides which fields exist, so it's only picked when creating;
               while editing it can't change, so the picker is hidden */}
           {!isEditing && (
-            <View className="flex-row gap-2" accessibilityRole="radiogroup">
-              {TYPES.map((option) => {
-                const meta = TYPE_META[option]
-                const isActive = type === option
-                return (
-                  <Pressable
-                    key={option}
-                    className={clsx('type-option', isActive && ['type-option-active', meta.chipClass])}
-                    onPress={() => changeType(option)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: isActive }}
-                  >
-                    <Image source={meta.icon} className="size-5" tintColor={colors.primary} />
-                    <Text className="type-option-text">{meta.label}</Text>
-                  </Pressable>
-                )
-              })}
-            </View>
+            <Field label="Type">
+              <View className="type-picker" accessibilityRole="radiogroup">
+                {TYPES.map((option) => {
+                  const isActive = type === option
+                  return (
+                    <Pressable
+                      key={option}
+                      className={clsx('type-option', isActive && 'type-option-active')}
+                      onPress={() => changeType(option)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isActive }}
+                    >
+                      <Text className={clsx('type-option-text', isActive && 'type-option-text-active')}>{TYPE_META[option].label}</Text>
+                    </Pressable>
+                  )
+                })}
+              </View>
+            </Field>
           )}
 
           <Field label={copy.title} error={showErrors ? errors.title : ''}>
             <TextInput
-              className={clsx('auth-input', showErrors && errors.title && 'auth-input-error')}
+              className={clsx('form-input', showErrors && errors.title && 'form-input-error')}
               value={title}
               onChangeText={setTitle}
               placeholder={copy.titlePlaceholder}
-              placeholderTextColor={colors.mutedForeground}
+              placeholderTextColor={colors.inkSubtle}
               autoCapitalize="words"
             />
           </Field>
 
           <Field label={copy.org} error={showErrors ? errors.organization : ''}>
             <TextInput
-              className={clsx('auth-input', showErrors && errors.organization && 'auth-input-error')}
+              className={clsx('form-input', showErrors && errors.organization && 'form-input-error')}
               value={organization}
               onChangeText={setOrganization}
               placeholder={copy.orgPlaceholder}
-              placeholderTextColor={colors.mutedForeground}
+              placeholderTextColor={colors.inkSubtle}
               autoCapitalize="words"
             />
           </Field>
@@ -386,31 +426,31 @@ const ApplicationForm = ({ application, onSave }: Props) => {
             <>
               <Field label="Email address" error={showErrors ? errors.contactEmail : ''}>
                 <TextInput
-                  className={clsx('auth-input', showErrors && errors.contactEmail && 'auth-input-error')}
+                  className={clsx('form-input', showErrors && errors.contactEmail && 'form-input-error')}
                   value={contactEmail}
                   onChangeText={setContactEmail}
                   placeholder="name@university.edu"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholderTextColor={colors.inkSubtle}
                   autoCapitalize="none"
                   keyboardType="email-address"
                 />
               </Field>
               <Field label="Email subject">
                 <TextInput
-                  className="auth-input"
+                  className="form-input"
                   value={emailSubject}
                   onChangeText={setEmailSubject}
-                  placeholder="e.g. Prospective MSc student – interest in your lab"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholder="Prospective MSc student – interest in your lab"
+                  placeholderTextColor={colors.inkSubtle}
                 />
               </Field>
               <Field label="Research area">
                 <TextInput
-                  className="auth-input"
+                  className="form-input"
                   value={researchArea}
                   onChangeText={setResearchArea}
-                  placeholder="e.g. Machine learning, NLP"
-                  placeholderTextColor={colors.mutedForeground}
+                  placeholder="Machine learning, NLP"
+                  placeholderTextColor={colors.inkSubtle}
                 />
               </Field>
             </>
@@ -418,11 +458,11 @@ const ApplicationForm = ({ application, onSave }: Props) => {
 
           <Field label={copy.link}>
             <TextInput
-              className="auth-input"
+              className="form-input"
               value={link}
               onChangeText={setLink}
               placeholder="https://…"
-              placeholderTextColor={colors.mutedForeground}
+              placeholderTextColor={colors.inkSubtle}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
@@ -432,11 +472,11 @@ const ApplicationForm = ({ application, onSave }: Props) => {
           {type === 'job' && (
             <Field label="Location">
               <TextInput
-                className="auth-input"
+                className="form-input"
                 value={location}
                 onChangeText={setLocation}
-                placeholder="e.g. Dhaka, Remote"
-                placeholderTextColor={colors.mutedForeground}
+                placeholder="Dhaka, Remote"
+                placeholderTextColor={colors.inkSubtle}
               />
             </Field>
           )}
@@ -445,12 +485,12 @@ const ApplicationForm = ({ application, onSave }: Props) => {
             <View className="flex-row gap-2.5">
               <View className="flex-1">
                 <Field label="Country">
-                  <TextInput className="auth-input" value={country} onChangeText={setCountry} placeholder="e.g. Canada" placeholderTextColor={colors.mutedForeground} />
+                  <TextInput className="form-input" value={country} onChangeText={setCountry} placeholder="Canada" placeholderTextColor={colors.inkSubtle} />
                 </Field>
               </View>
               <View className="flex-1">
                 <Field label="Intake">
-                  <TextInput className="auth-input" value={intake} onChangeText={setIntake} placeholder="e.g. Fall 2027" placeholderTextColor={colors.mutedForeground} />
+                  <TextInput className="form-input" value={intake} onChangeText={setIntake} placeholder="Fall 2027" placeholderTextColor={colors.inkSubtle} />
                 </Field>
               </View>
             </View>
@@ -461,12 +501,13 @@ const ApplicationForm = ({ application, onSave }: Props) => {
               {stageOptions.map((option) => (
                 <Pressable
                   key={option}
-                  className={clsx('reminder-chip', stage === option && 'reminder-chip-on')}
+                  className={clsx('filter-chip', stage === option && 'filter-chip-active')}
                   onPress={() => setStage(option)}
+                  hitSlop={{ top: 4, bottom: 4 }}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: stage === option }}
                 >
-                  <Text className="reminder-chip-text">{STAGE_META[option].label === 'Waiting' ? 'Sent' : STAGE_META[option].label}</Text>
+                  <Text className={clsx('filter-chip-text', stage === option && 'filter-chip-text-active')}>{STAGE_META[option].label === 'Waiting' ? 'Sent' : STAGE_META[option].label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -475,118 +516,112 @@ const ApplicationForm = ({ application, onSave }: Props) => {
           {emailSent && (
             <Field label="Email sent on">
               <DateTimeField label="Email sent on" value={sentAt} onChange={setSentAt} withTime={false} />
-              <Text className="auth-helper">You&apos;ll be reminded to follow up after {FOLLOW_UP_DAYS} days.</Text>
+              <Text className="form-helper">You&apos;ll be reminded to follow up after {FOLLOW_UP_DAYS} days.</Text>
             </Field>
           )}
 
-          <View className="toggle-row">
-            <Text className="toggle-label">Has a deadline</Text>
-            <Switch
-              value={hasDeadline}
-              onValueChange={setHasDeadline}
-              trackColor={{ true: colors.accent, false: colors.muted }}
-              thumbColor={colors.card}
-              accessibilityLabel="Has a deadline"
-            />
-          </View>
-          {hasDeadline && (
-            <Field label="Deadline">
-              <DateTimeField label="Deadline" value={deadline} onChange={setDeadline} />
-            </Field>
-          )}
+          <Field label={needsDeadline ? 'Deadline' : 'Deadline (optional)'} error={showErrors ? errors.deadline : ''}>
+            <DateTimeField label="Deadline" value={deadline} onChange={setDeadline} hasError={showErrors && !!errors.deadline} />
+          </Field>
 
-          <Field label="Remind me" error={showErrors ? errors.reminders : ''}>
-            <View className="reminder-row">
-              {presets.map((preset) => {
-                const isOn = presetKeys.includes(preset.key)
-                return (
-                  <Pressable
-                    key={preset.key}
-                    className={clsx('reminder-chip', isOn && 'reminder-chip-on')}
-                    onPress={() => togglePreset(preset.key)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isOn }}
-                  >
-                    <Text className="reminder-chip-text">{preset.label}</Text>
-                  </Pressable>
-                )
-              })}
-              {customTimes.map((time) => (
-                <Pressable
-                  key={time.getTime()}
-                  className="reminder-chip reminder-chip-on"
-                  onPress={() => setCustomTimes((current) => current.filter((t) => t !== time))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Remove reminder at ${formatReminderTime(time)}`}
-                >
-                  <Text className="reminder-chip-text">{formatReminderTime(time)}  ✕</Text>
-                </Pressable>
-              ))}
-              {!customDraft && canAddCustomTime(deadlineDay, now) && (
-                <Pressable className="reminder-chip" onPress={startCustom} accessibilityRole="button">
-                  <Text className="reminder-chip-text">+ Custom</Text>
-                </Pressable>
-              )}
-            </View>
-            {customDraft && (
-              <View className="mt-2.5 gap-2.5">
-                <DateTimeField label="Custom reminder" value={customDraft} onChange={setCustomDraft} />
-                {draftError ? <Text className="auth-error">{draftError}</Text> : null}
-                <View className="flex-row gap-2">
-                  <Pressable className="reminder-chip" onPress={() => setCustomDraft(null)} accessibilityRole="button">
-                    <Text className="reminder-chip-text">Cancel</Text>
-                  </Pressable>
-                  <Pressable
-                    className={clsx('reminder-chip reminder-chip-on', draftError && 'opacity-50')}
-                    onPress={addCustom}
-                    disabled={!!draftError}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !!draftError }}
-                  >
-                    <Text className="reminder-chip-text">Add reminder</Text>
-                  </Pressable>
-                </View>
+          <View className="gap-[10px]">
+            <View className="remind-head">
+              <View className="flex-1">
+                <Text className="remind-title">Remind me</Text>
+                <Text className="form-helper">{getReminderSummary()}</Text>
               </View>
-            )}
-            {pickedReminders.length > 0 && (
-              <View className="mt-2.5 gap-2">
-                {pickedReminders.map((item) => {
-                  const isAlarm = alarmKeys.includes(item.key)
+              <Switch
+                value={remindersOn}
+                onValueChange={setRemindersOn}
+                trackColor={{ true: colors.pineStrong, false: colors.hairline }}
+                thumbColor="#ffffff"
+                accessibilityLabel="Remind me"
+              />
+            </View>
+
+            {/* One row per reminder: tap it to pick it, tap its bell to ring an alarm too */}
+            {remindersOn && (reminderRows.length > 0 || canAddTime) && (
+              <View className="remind-card">
+                {reminderRows.map((row, index) => {
+                  const isAlarm = alarmKeys.includes(row.key)
+                  const when = row.time.format('ddd, D MMM, h:mm A')
                   return (
-                    <View key={item.key} className="flex-row items-center gap-2">
-                      <Text className="auth-helper flex-1" numberOfLines={1}>{item.label}</Text>
-                      <View className="flex-row gap-1.5" accessibilityRole="radiogroup">
+                    <View key={row.key} className={clsx('remind-row', index > 0 && 'remind-row-divider')}>
+                      <Pressable
+                        className="remind-pick"
+                        onPress={row.onPress}
+                        accessibilityRole={row.isCustom ? 'button' : 'checkbox'}
+                        accessibilityState={row.isCustom ? undefined : { checked: row.isOn }}
+                        accessibilityLabel={row.isCustom ? `Remove reminder at ${when}` : `${row.label}, ${when}`}
+                      >
+                        <Ionicons
+                          name={row.isCustom ? 'close-circle' : row.isOn ? 'checkmark-circle' : 'ellipse-outline'}
+                          size={22}
+                          color={row.isOn ? colors.ink : colors.inkSubtle}
+                        />
+                        <View className="flex-1">
+                          <Text className="remind-label">{row.label}</Text>
+                          <Text className="form-helper">{when}</Text>
+                        </View>
+                      </Pressable>
+                      {row.isOn && (
                         <Pressable
-                          className={clsx('reminder-chip', !isAlarm && 'reminder-chip-on')}
-                          onPress={() => setAlarm(item.key, false)}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: !isAlarm }}
-                          accessibilityLabel={`${item.label}: notification only`}
+                          className={clsx('remind-bell', isAlarm && 'remind-bell-on')}
+                          onPress={() => setAlarm(row.key, !isAlarm)}
+                          hitSlop={4}
+                          accessibilityRole="switch"
+                          accessibilityState={{ checked: isAlarm }}
+                          accessibilityLabel={`Ring an alarm too, ${when}`}
                         >
-                          <Text className="reminder-chip-text">Notification</Text>
+                          <Ionicons name={isAlarm ? 'alarm' : 'notifications-outline'} size={18} color={isAlarm ? colors.onInk : colors.inkMuted} />
                         </Pressable>
-                        <Pressable
-                          className={clsx('reminder-chip', isAlarm && 'reminder-chip-on')}
-                          onPress={() => setAlarm(item.key, true)}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: isAlarm }}
-                          accessibilityLabel={`${item.label}: notification and alarm`}
-                        >
-                          <Text className="reminder-chip-text">+ Alarm</Text>
-                        </Pressable>
-                      </View>
+                      )}
                     </View>
                   )
                 })}
+                {customDraft ? (
+                  <View className={clsx('remind-draft', reminderRows.length > 0 && 'remind-row-divider')}>
+                    <DateTimeField label="Your own time" value={customDraft} onChange={setCustomDraft} />
+                    {draftError ? <Text className="auth-error">{draftError}</Text> : null}
+                    <View className="flex-row gap-2">
+                      <Pressable className="filter-chip" onPress={() => setCustomDraft(null)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button">
+                        <Text className="filter-chip-text">Cancel</Text>
+                      </Pressable>
+                      <Pressable
+                        className={clsx('filter-chip filter-chip-active', draftError && 'opacity-50')}
+                        onPress={addCustom}
+                        disabled={!!draftError}
+                        hitSlop={{ top: 6, bottom: 6 }}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: !!draftError }}
+                      >
+                        <Text className="filter-chip-text filter-chip-text-active">Add reminder</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : (
+                  canAddTime && (
+                    <View className={clsx('remind-row', reminderRows.length > 0 && 'remind-row-divider')}>
+                      <Pressable className="remind-pick" onPress={startCustom} accessibilityRole="button">
+                        <Ionicons name="add" size={22} color={colors.inkMuted} />
+                        <Text className="remind-add">Add your own time</Text>
+                      </Pressable>
+                    </View>
+                  )
+                )}
               </View>
             )}
-            {hasDeadline && <Text className="auth-helper">You&apos;ll always be notified when the deadline passes.</Text>}
-          </Field>
+
+            {showErrors && errors.reminders ? <Text className="auth-error">{errors.reminders}</Text> : null}
+            {remindersOn && pickedCount > 0 && <Text className="form-helper">Tap the bell to ring an alarm too.</Text>}
+            {remindersOn && !deadline && <Text className="form-helper">Pick a deadline to see more choices.</Text>}
+            {deadline && needsDeadline && <Text className="form-helper">You&apos;ll always be notified when the deadline passes.</Text>}
+          </View>
 
           <Field label="Notes">
             <TextInput
               // As tall as its text (one line when empty), up to about 10 lines, then it scrolls
-              className="auth-input max-h-60"
+              className="form-input max-h-60"
               value={notes}
               onChangeText={setNotes}
               onFocus={() => {
@@ -599,7 +634,7 @@ const ApplicationForm = ({ application, onSave }: Props) => {
               // Keeps the line being typed above the keyboard as the box grows
               onContentSizeChange={() => notesFocused.current && scrollToNotes()}
               placeholder="Anything to remember"
-              placeholderTextColor={colors.mutedForeground}
+              placeholderTextColor={colors.inkSubtle}
               multiline
               textAlignVertical="top"
             />
@@ -607,14 +642,15 @@ const ApplicationForm = ({ application, onSave }: Props) => {
         </ScrollView>
 
         <View className="form-footer">
+          {showErrors && firstError ? <Text className="auth-error mb-2 text-center">{firstError}</Text> : null}
           <Pressable
-            className={clsx('auth-button', (!isValid || isSaving) && 'auth-button-disabled')}
+            className={clsx('form-save', (!isValid || isSaving) && 'form-save-disabled')}
             onPress={handleSave}
             disabled={isSaving}
             accessibilityRole="button"
             accessibilityState={{ disabled: isSaving, busy: isSaving }}
           >
-            <Text className="auth-button-text">{isSaving ? 'Saving…' : isEditing ? 'Save changes' : 'Save application'}</Text>
+            <Text className="form-save-text">{isSaving ? 'Saving…' : isEditing ? 'Save changes' : 'Save application'}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

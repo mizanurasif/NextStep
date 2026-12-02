@@ -91,13 +91,6 @@ export const formatTimeDistance = (date: string, now: Dayjs) => {
     return unit ? `${value} ${unit}` : value;
 };
 
-export const formatDaysAgo = (date: string, now: Dayjs) => {
-    const days = now.startOf("day").diff(dayjs(date).startOf("day"), "day");
-    if (days <= 0) return "today";
-    if (days === 1) return "yesterday";
-    return `${days} days ago`;
-};
-
 // "2 days left", "Today", "2 days ago". Counts calendar days, so tomorrow morning is "1 day left" even late tonight
 export const formatDaysAway = (date: string, now: Dayjs) => {
     const days = dayjs(date).startOf("day").diff(now.startOf("day"), "day");

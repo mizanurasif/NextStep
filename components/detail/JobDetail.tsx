@@ -1,20 +1,7 @@
-import { View, Text, Image, Pressable } from 'react-native'
+import { View, Text } from 'react-native'
 import * as WebBrowser from 'expo-web-browser'
 import dayjs, { type Dayjs } from 'dayjs'
-import { colors } from '@/constants/theme'
-import { icons } from '@/constants/icons'
-import {
-  DetailTopBar,
-  EventCard,
-  InfoRows,
-  KeyDateCard,
-  Notes,
-  ReminderChips,
-  SectionTitle,
-  StageStepper,
-  Timeline,
-  getKeyDateCard,
-} from '@/components/detail/DetailParts'
+import { DetailTopBar, InfoRows, KeyDateCard, Notes, Reminders, Timeline } from '@/components/detail/DetailParts'
 
 const EMPLOYMENT_LABELS: Record<NonNullable<JobApplication['employmentType']>, string> = {
   'full-time': 'Full-time',
@@ -29,11 +16,10 @@ const WORK_MODE_LABELS: Record<NonNullable<JobApplication['workMode']>, string> 
   hybrid: 'Hybrid',
 }
 
-const FULL_DATE = 'ddd, MMM D · h:mm A'
+const FULL_DATE = 'ddd, D MMM · h:mm A'
 
 const JobDetail = ({ job, now }: { job: JobApplication; now: Dayjs }) => {
-  // The one date that matters most right now (interview, applied on, deadline…), from lib/status
-  const keyDate = getKeyDateCard(job, now)
+  const link = job.link
   const subtitle = [job.organization, job.location, job.employmentType && EMPLOYMENT_LABELS[job.employmentType]]
     .filter(Boolean)
     .join(' · ')
@@ -44,56 +30,28 @@ const JobDetail = ({ job, now }: { job: JobApplication; now: Dayjs }) => {
       <Text className="detail-title">{job.title}</Text>
       <Text className="detail-subtitle">{subtitle}</Text>
 
-      {keyDate && <KeyDateCard {...keyDate} />}
+      <KeyDateCard
+        application={job}
+        now={now}
+        action={link ? { label: 'Open circular', onPress: () => WebBrowser.openBrowserAsync(link) } : null}
+      />
 
-      <SectionTitle>Stage</SectionTitle>
-      <StageStepper application={job} />
-
-      {job.link ? (
-        <View className="detail-actions">
-          <Pressable className="action-primary" onPress={() => WebBrowser.openBrowserAsync(job.link!)} accessibilityRole="link">
-            <Image source={icons.link} className="size-4.5" tintColor={colors.primary} />
-            <Text className="action-primary-text">Open circular</Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      {job.interviewAt ? (
-        <>
-          <SectionTitle>Interview</SectionTitle>
-          <EventCard
-            date={job.interviewAt}
-            title={dayjs(job.interviewAt).isAfter(now) ? 'Upcoming interview' : 'Interview'}
-            meta={[dayjs(job.interviewAt).format('ddd · h:mm A'), job.interviewMode].filter(Boolean).join(' · ')}
-          />
-        </>
-      ) : null}
-
-      <SectionTitle>Details</SectionTitle>
       <InfoRows
         rows={[
+          { label: 'Deadline', value: job.deadline && dayjs(job.deadline).format(FULL_DATE) },
+          {
+            label: 'Interview',
+            value: job.interviewAt && [dayjs(job.interviewAt).format(FULL_DATE), job.interviewMode].filter(Boolean).join(' · '),
+          },
+          { label: 'Location', value: job.location },
           { label: 'Salary', value: job.salary },
           { label: 'Work mode', value: job.workMode && WORK_MODE_LABELS[job.workMode] },
           { label: 'Type', value: job.employmentType && EMPLOYMENT_LABELS[job.employmentType] },
-          { label: 'Location', value: job.location },
-          { label: 'Deadline', value: job.deadline && dayjs(job.deadline).format(FULL_DATE) },
         ]}
       />
 
-      {job.reminders.length > 0 && (
-        <>
-          <SectionTitle>Reminders</SectionTitle>
-          <ReminderChips reminders={job.reminders} anchor={job.deadline} />
-        </>
-      )}
-
-      {job.timeline.length > 0 && (
-        <>
-          <SectionTitle>Timeline</SectionTitle>
-          <Timeline events={job.timeline} />
-        </>
-      )}
-
+      <Timeline application={job} />
+      <Reminders application={job} />
       <Notes notes={job.notes} />
     </View>
   )

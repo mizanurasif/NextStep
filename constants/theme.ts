@@ -29,6 +29,11 @@ export const colors = {
     // The dark green card on Home, and the text on it
     pine: "#1f3a2f",
     onPine: "#eef2ec",
+    // Progress on the dark green card
+    mint: "#9fd3b5",
+    // The brighter green of switches and the AI icon, and the light green card behind that icon
+    pineStrong: "#1f5c45",
+    pineSoft: "#e7eddd",
 } as const;
 
 export const spacing = {

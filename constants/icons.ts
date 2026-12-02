@@ -18,7 +18,6 @@ import spotify from "@/assets/icons/spotify.png";
 import wallet from "@/assets/icons/wallet.png";
 import briefcase from "@/assets/icons/briefcase.png";
 import calendar from "@/assets/icons/calendar.png";
-import link from "@/assets/icons/link.png";
 import mail from "@/assets/icons/mail.png";
 import profile from "@/assets/icons/profile.png";
 import search from "@/assets/icons/search.png";
@@ -47,7 +46,6 @@ export const icons = {
     canva,
     briefcase,
     calendar,
-    link,
     mail,
     profile,
     search,

@@ -30,6 +30,9 @@
     --color-on-ink: #f4f5f2;
     --color-pine: #1f3a2f;
     --color-on-pine: #eef2ec;
+    --color-mint: #9fd3b5;
+    --color-pine-strong: #1f5c45;
+    --color-pine-soft: #e7eddd;
 
     --spacing-0: 0px;
     --spacing-1: 4px;
@@ -149,11 +152,11 @@
     }
 
     .type-chip {
-        @apply rounded-full px-2.5 py-1;
+        @apply rounded-[7px] px-[10px] py-[5px];
     }
 
     .type-chip-text {
-        @apply text-xs font-sans-bold text-primary;
+        @apply text-[12px] font-sans-medium text-ink;
     }
 
     /* Needs a background so the list is hidden when it scrolls under */
@@ -347,152 +350,112 @@
         @apply flex-row items-center justify-between;
     }
 
-    .detail-back {
-        @apply size-11 items-center justify-center rounded-full border border-black/15;
-    }
-
     .detail-title {
-        @apply mt-4 text-3xl font-sans-extrabold text-primary;
+        @apply mt-[18px] text-[27px] font-sans-semibold tracking-[-0.675px] text-ink;
     }
 
     .detail-subtitle {
-        @apply mt-1 text-base font-sans-semibold text-muted-foreground;
+        @apply mt-[6px] text-[14.5px] font-sans text-ink-muted;
     }
 
     .key-card {
-        @apply mt-4 flex-row items-center justify-between rounded-tl-lg rounded-tr-3xl rounded-br-lg rounded-bl-3xl bg-primary px-5 py-4;
+        @apply mt-[18px] rounded-[24px] bg-pine px-[18px] pb-4 pt-[18px];
     }
 
-    .key-card-label {
-        @apply text-sm font-sans-semibold text-background/80;
+    .key-card-main {
+        @apply mt-3 flex-row items-start justify-between gap-3;
     }
 
     .key-card-value {
-        @apply text-lg font-sans-extrabold text-background;
+        @apply text-[19px] font-sans-semibold tracking-[-0.19px] text-on-pine;
     }
 
-    .key-card-badge {
-        @apply items-center rounded-2xl bg-accent px-3 py-2;
+    .key-card-time {
+        @apply mt-1 text-[13.5px] font-sans text-on-pine/65;
     }
 
-    .key-card-badge-number {
-        @apply text-2xl font-sans-extrabold text-primary;
+    .key-card-number {
+        @apply text-[34px] font-sans-medium tracking-[-1.2px] text-on-pine;
     }
 
-    .key-card-badge-unit {
-        @apply text-xs font-sans-bold text-primary;
+    .key-card-number-long {
+        @apply text-[19px] tracking-[-0.19px];
+    }
+
+    .key-card-unit {
+        @apply text-[11px] font-sans uppercase tracking-[0.88px] text-on-pine/60;
+    }
+
+    .key-card-steps {
+        @apply mt-3 h-[22px] flex-row items-center;
+    }
+
+    .key-card-line {
+        @apply h-[2px] flex-1 bg-on-pine/22;
+    }
+
+    .key-card-line-done {
+        @apply bg-mint;
+    }
+
+    .key-card-dot {
+        @apply size-[10px] rounded-full border border-on-pine/35;
+    }
+
+    .key-card-dot-done {
+        @apply border-mint bg-mint;
+    }
+
+    .key-card-dot-ring {
+        @apply size-[22px] items-center justify-center rounded-full bg-mint/30;
+    }
+
+    .key-card-dot-current {
+        @apply size-[14px] rounded-full bg-mint;
+    }
+
+    .key-card-labels {
+        @apply mt-[5px] flex-row justify-between gap-1;
+    }
+
+    .key-card-label {
+        @apply shrink text-[10.5px] font-sans uppercase tracking-[0.42px] text-on-pine/60;
+    }
+
+    .key-card-action {
+        @apply mt-4 items-center rounded-full bg-on-pine px-5 py-3;
+    }
+
+    .key-card-action-text {
+        @apply text-[14px] font-sans-semibold text-ink;
     }
 
     .section-title {
-        @apply mb-2.5 mt-6 text-base font-sans-extrabold text-primary;
-    }
-
-    .stepper {
-        @apply flex-row;
-    }
-
-    .step {
-        @apply flex-1 items-center gap-1.5;
-    }
-
-    .step-dot {
-        @apply size-8 items-center justify-center rounded-full border-2;
-    }
-
-    .step-dot-done {
-        @apply border-primary bg-primary;
-    }
-
-    .step-dot-current {
-        @apply border-primary bg-accent;
-    }
-
-    .step-dot-todo {
-        @apply border-black/25;
-    }
-
-    .step-dot-failed {
-        @apply border-black/25 bg-muted;
-    }
-
-    .step-dot-text {
-        @apply text-xs font-sans-extrabold text-primary;
-    }
-
-    .step-dot-text-done {
-        @apply text-background;
-    }
-
-    .step-label {
-        @apply text-xs font-sans-bold text-primary;
-    }
-
-    .step-label-todo {
-        @apply text-muted-foreground;
-    }
-
-    .detail-actions {
-        @apply mt-5 flex-row gap-2.5;
-    }
-
-    .action-primary {
-        @apply h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-accent;
-    }
-
-    .action-primary-text {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .action-secondary {
-        @apply h-13 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border-2 border-primary;
-    }
-
-    .action-secondary-text {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply mb-[10px] mt-[26px] text-[16px] font-sans-semibold text-ink;
     }
 
     .info-card {
-        @apply rounded-2xl border border-border bg-card px-4;
+        @apply rounded-[18px] border border-hairline bg-white px-[15px];
     }
 
     .info-row {
-        @apply flex-row items-center justify-between gap-3 py-3;
+        @apply flex-row items-center justify-between gap-3 py-[13px];
     }
 
     .info-row-divider {
-        @apply border-b border-border;
+        @apply border-b border-hairline;
     }
 
     .info-label {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
     .info-value {
-        @apply flex-1 text-right text-sm font-sans-bold text-primary;
+        @apply flex-1 text-right text-[14px] font-sans-medium text-ink;
     }
 
-    .event-card {
-        @apply flex-row items-center gap-3 rounded-2xl border border-border bg-card p-3.5;
-    }
-
-    .date-tile {
-        @apply size-12 items-center justify-center rounded-xl bg-muted;
-    }
-
-    .date-tile-month {
-        @apply text-[10px] font-sans-extrabold text-urgent;
-    }
-
-    .date-tile-day {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .event-title {
-        @apply text-base font-sans-extrabold text-primary;
-    }
-
-    .event-meta {
-        @apply text-sm font-sans-semibold text-muted-foreground;
+    .info-value-link {
+        @apply text-pine-strong;
     }
 
     .reminder-row {
@@ -512,129 +475,146 @@
     }
 
     .timeline-item {
-        @apply flex-row gap-3;
+        @apply flex-row gap-[14px];
     }
 
     .timeline-rail {
-        @apply w-3.5 items-center;
+        @apply w-[20px] items-center;
     }
 
     .timeline-dot {
-        @apply mt-1 size-3.5 rounded-full border-2 border-primary bg-primary;
+        @apply size-[20px] items-center justify-center rounded-full;
     }
 
     .timeline-line {
-        @apply min-h-6 w-0.5 flex-1 bg-black/20;
+        @apply w-[2px] flex-1;
     }
 
     .timeline-body {
-        @apply flex-1 pb-4;
-    }
-
-    .timeline-date {
-        @apply text-xs font-sans-bold text-muted-foreground;
+        @apply min-w-0 flex-1 gap-[3px];
     }
 
     .timeline-title {
-        @apply text-base font-sans-extrabold text-primary;
+        @apply text-[15px] font-sans-semibold text-ink;
     }
 
-    .timeline-detail {
-        @apply text-sm font-sans-medium text-primary/80;
+    .timeline-date {
+        @apply mt-[2px] text-[12px] font-sans text-ink-muted;
+    }
+
+    .notes-card {
+        @apply rounded-[18px] border border-hairline bg-white px-[15px] py-[14px];
     }
 
     .notes-text {
         /* No leading-* here: this NativeWind version turns it into a huge gap between lines.
            The line height is set on the Text in DetailParts instead */
-        @apply text-sm font-sans-medium text-primary/80;
+        @apply text-[14px] font-sans text-ink-muted;
+    }
+
+    .notes-more {
+        @apply text-[13px] font-sans-medium text-pine-strong;
     }
 
     .doc-row {
-        @apply flex-row items-center gap-3 py-2.5;
+        @apply flex-row items-center gap-3 py-[11px];
     }
 
     .doc-check {
-        @apply size-6 items-center justify-center rounded-md border-2 border-primary;
+        @apply size-[20px] items-center justify-center rounded-[6px] border border-ink-subtle;
     }
 
     .doc-check-done {
-        @apply bg-primary;
+        @apply border-ink bg-ink;
     }
 
     .doc-check-mark {
-        @apply text-xs font-sans-extrabold text-background;
+        @apply text-[11px] font-sans-semibold text-on-ink;
     }
 
     .doc-name {
-        @apply flex-1 text-sm font-sans-semibold text-primary;
+        @apply flex-1 text-[14px] font-sans-medium text-ink;
     }
 
     .doc-name-done {
-        @apply text-muted-foreground line-through;
+        @apply text-ink-muted line-through;
     }
 
-    .prof-header {
-        @apply mt-4 flex-row items-center gap-3.5;
+    .form-header {
+        @apply flex-row items-center justify-between px-5 pb-3 pt-4;
     }
 
-    .prof-avatar {
-        @apply size-15 items-center justify-center rounded-full bg-professor;
+    .form-header-side {
+        @apply w-[72px];
     }
 
-    .prof-avatar-text {
-        @apply text-xl font-sans-extrabold text-primary;
+    .form-cancel {
+        @apply text-[15px] font-sans text-ink-muted;
     }
 
-    .prof-email {
-        @apply text-sm font-sans-bold text-urgent;
+    .form-title {
+        @apply text-[16px] font-sans-semibold text-ink;
     }
 
-    .status-card {
-        @apply mt-4 gap-3 rounded-tl-lg rounded-tr-3xl rounded-br-lg rounded-bl-3xl p-5;
+    .form-field {
+        @apply gap-[7px];
     }
 
-    .status-head {
-        @apply flex-row items-center justify-between gap-2;
+    .form-label {
+        @apply text-[13px] font-sans-medium text-ink-muted;
     }
 
-    .status-title {
-        @apply flex-1 text-lg font-sans-extrabold text-primary;
+    .form-input {
+        @apply min-h-[52px] rounded-[14px] border border-hairline bg-white px-4 py-[14px] text-[15px] font-sans text-ink;
     }
 
-    .status-badge {
-        @apply rounded-full bg-primary px-2.5 py-1;
+    .form-input:focus {
+        @apply border-ink;
     }
 
-    .status-badge-text {
-        @apply text-xs font-sans-extrabold text-background;
+    .form-helper {
+        @apply text-[13px] font-sans text-ink-muted;
     }
 
-    .status-text {
-        @apply text-sm font-sans-semibold text-primary;
+    .circular-card {
+        @apply flex-row items-center gap-3 rounded-[16px] bg-pine-soft px-[15px] py-[13px];
     }
 
-    .status-action {
-        @apply h-11 flex-1 items-center justify-center rounded-2xl bg-primary;
+    .circular-title {
+        @apply text-[14.5px] font-sans-semibold text-ink;
     }
 
-    .status-action-text {
-        @apply text-sm font-sans-extrabold text-background;
+    .circular-text {
+        @apply mt-[2px] text-[12.5px] font-sans text-ink-muted;
+    }
+
+    .type-picker {
+        @apply flex-row rounded-[14px] border border-hairline bg-white p-1;
     }
 
     .type-option {
-        @apply h-16 flex-1 items-center justify-center gap-1 rounded-2xl border-2 border-black/15;
+        @apply h-[40px] flex-1 items-center justify-center rounded-[10px];
     }
 
     .type-option-active {
-        @apply border-primary;
+        @apply bg-ink;
     }
 
     .type-option-text {
-        @apply text-sm font-sans-extrabold text-primary;
+        @apply text-[14px] font-sans text-ink-muted;
+    }
+
+    .type-option-text-active {
+        @apply font-sans-semibold text-on-ink;
     }
 
     .date-field {
-        @apply h-13 justify-center rounded-2xl border border-border bg-card px-4;
+        @apply h-[52px] flex-row items-center justify-between gap-2 rounded-[14px] border border-hairline bg-white px-4;
+    }
+
+    /* After .form-input and .date-field, so its red border wins */
+    .form-input-error {
+        @apply border-destructive;
     }
 
     .date-field-ios {
@@ -642,15 +622,67 @@
     }
 
     .date-field-text {
-        @apply text-base font-sans-semibold text-primary;
+        @apply shrink text-[15px] font-sans text-ink;
     }
 
-    .toggle-row {
-        @apply flex-row items-center justify-between;
+    .date-field-empty {
+        @apply text-ink-subtle;
     }
 
-    .toggle-label {
-        @apply flex-1 text-sm font-sans-bold text-primary;
+    .remind-head {
+        @apply flex-row items-center gap-3;
+    }
+
+    .remind-title {
+        @apply text-[15px] font-sans-medium text-ink;
+    }
+
+    .remind-card {
+        @apply overflow-hidden rounded-[14px] border border-hairline bg-white;
+    }
+
+    .remind-row {
+        @apply flex-row items-center pr-3;
+    }
+
+    .remind-row-divider {
+        @apply border-t border-hairline;
+    }
+
+    .remind-pick {
+        @apply min-h-[52px] flex-1 flex-row items-center gap-3 py-[10px] pl-[14px];
+    }
+
+    .remind-label {
+        @apply text-[15px] font-sans-medium text-ink;
+    }
+
+    .remind-add {
+        @apply text-[15px] font-sans text-ink-muted;
+    }
+
+    .remind-bell {
+        @apply size-[40px] items-center justify-center rounded-full border border-hairline;
+    }
+
+    .remind-bell-on {
+        @apply border-ink bg-ink;
+    }
+
+    .remind-draft {
+        @apply gap-[10px] p-[14px];
+    }
+
+    .form-save {
+        @apply items-center rounded-[14px] bg-ink py-4;
+    }
+
+    .form-save-disabled {
+        @apply bg-ink/45;
+    }
+
+    .form-save-text {
+        @apply text-[16px] font-sans-semibold text-on-ink;
     }
 
     .form-footer {
@@ -888,14 +920,6 @@
 
     .auth-button-text {
         @apply text-base font-sans-bold text-primary;
-    }
-
-    .auth-secondary-button {
-        @apply items-center rounded-2xl border border-accent/30 bg-accent/10 py-3;
-    }
-
-    .auth-secondary-button-text {
-        @apply text-sm font-sans-semibold text-accent;
     }
 
     .auth-divider-row {

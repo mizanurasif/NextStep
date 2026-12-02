@@ -1,27 +1,15 @@
-import { View, Text, Image, Pressable } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import clsx from 'clsx'
 import dayjs, { type Dayjs } from 'dayjs'
-import { colors } from '@/constants/theme'
-import { icons } from '@/constants/icons'
 import { useApplications } from '@/lib/applications-store'
 import { getLinkedProfessors } from '@/lib/applications'
 import { formatCurrency } from '@/lib/utils'
 import ApplicationCard from '@/components/ApplicationCard'
-import {
-  DetailTopBar,
-  InfoRows,
-  KeyDateCard,
-  Notes,
-  ReminderChips,
-  SectionTitle,
-  StageStepper,
-  Timeline,
-  getKeyDateCard,
-} from '@/components/detail/DetailParts'
+import { DetailTopBar, InfoRows, KeyDateCard, Notes, Reminders, SectionTitle, Timeline } from '@/components/detail/DetailParts'
 
-const FULL_DATE = 'ddd, MMM D · h:mm A'
+const FULL_DATE = 'ddd, D MMM · h:mm A'
 
 const formatFee = (fee?: Money) => {
   if (!fee) return null
@@ -31,8 +19,7 @@ const formatFee = (fee?: Money) => {
 const UniversityDetail = ({ university, now }: { university: UniversityApplication; now: Dayjs }) => {
   const router = useRouter()
   const { applications } = useApplications()
-  // The decision, the day you submitted, or the deadline, from lib/status
-  const keyDate = getKeyDateCard(university, now)
+  const link = university.link
   const professors = getLinkedProfessors(applications, university.id)
   const readyCount = university.documents.filter((d) => d.done).length
   const subtitle = [university.organization, university.country, university.intake].filter(Boolean).join(' · ')
@@ -43,19 +30,20 @@ const UniversityDetail = ({ university, now }: { university: UniversityApplicati
       <Text className="detail-title">{university.title}</Text>
       <Text className="detail-subtitle">{subtitle}</Text>
 
-      {keyDate && <KeyDateCard {...keyDate} />}
+      <KeyDateCard
+        application={university}
+        now={now}
+        action={link ? { label: 'Open program page', onPress: () => WebBrowser.openBrowserAsync(link) } : null}
+      />
 
-      <SectionTitle>Stage</SectionTitle>
-      <StageStepper application={university} />
-
-      {university.link ? (
-        <View className="detail-actions">
-          <Pressable className="action-primary" onPress={() => WebBrowser.openBrowserAsync(university.link!)} accessibilityRole="link">
-            <Image source={icons.link} className="size-4.5" tintColor={colors.primary} />
-            <Text className="action-primary-text">Open program page</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      <InfoRows
+        rows={[
+          { label: 'Deadline', value: university.deadline && dayjs(university.deadline).format(FULL_DATE) },
+          { label: 'Intake', value: university.intake },
+          { label: 'Country', value: university.country },
+          { label: 'Application fee', value: formatFee(university.applicationFee) },
+        ]}
+      />
 
       {university.documents.length > 0 && (
         <>
@@ -79,16 +67,6 @@ const UniversityDetail = ({ university, now }: { university: UniversityApplicati
         </>
       )}
 
-      <SectionTitle>Details</SectionTitle>
-      <InfoRows
-        rows={[
-          { label: 'Application fee', value: formatFee(university.applicationFee) },
-          { label: 'Intake', value: university.intake },
-          { label: 'Country', value: university.country },
-          { label: 'Deadline', value: university.deadline && dayjs(university.deadline).format(FULL_DATE) },
-        ]}
-      />
-
       {professors.length > 0 && (
         <>
           <SectionTitle>Professors you contacted</SectionTitle>
@@ -106,20 +84,8 @@ const UniversityDetail = ({ university, now }: { university: UniversityApplicati
         </>
       )}
 
-      {university.reminders.length > 0 && (
-        <>
-          <SectionTitle>Reminders</SectionTitle>
-          <ReminderChips reminders={university.reminders} anchor={university.deadline} />
-        </>
-      )}
-
-      {university.timeline.length > 0 && (
-        <>
-          <SectionTitle>Timeline</SectionTitle>
-          <Timeline events={university.timeline} />
-        </>
-      )}
-
+      <Timeline application={university} />
+      <Reminders application={university} />
       <Notes notes={university.notes} />
     </View>
   )

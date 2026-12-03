@@ -23,6 +23,19 @@ Circular paste also works without a key, through a free Gemini model (50 fills a
 
 ---
 
+## Install the app (Android)
+
+1. On your Android phone, download
+   **[app-release.apk](https://github.com/mizanurasif/Subscription/releases/latest/download/app-release.apk)**
+   (about 113 MB, needs Android 7.0 or newer).
+2. Open the downloaded file. If Android asks, allow your browser or file manager to
+   **install unknown apps**, then go back and tap **Install**.
+3. Open **NextStep**, create an account, and allow notifications so reminders can reach you.
+
+To turn on Ask NextStep, add your own OpenAI or Claude key in **Profile → AI**.
+
+---
+
 ## Features
 
 ### Track three kinds of applications
